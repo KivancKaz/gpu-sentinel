@@ -85,13 +85,13 @@ def run(
         if platform in ("xcb", "wayland"):
             plugins = QLibraryInfo.path(QLibraryInfo.LibraryPath.PluginsPath)
             CDLL(str(Path(plugins) / "platforms" / f"libq{platform}.so"))
-    app = QApplication.instance() or QApplication(["GPU Sentinel"])
-    app.setApplicationName("GPU Sentinel")
+    app = QApplication.instance() or QApplication(["QueueGlide"])
+    app.setApplicationName("QueueGlide")
     if words[0] in ("ar", "he", "fa", "ur"):
         app.setLayoutDirection(Qt.LayoutDirection.RightToLeft)
     supported = QSystemTrayIcon.isSystemTrayAvailable()
     app.setQuitOnLastWindowClosed(not supported)
-    title = "GPU Sentinel · DEMO" if simulate else f"GPU Sentinel · GPU {policy.gpu}"
+    title = "QueueGlide · DEMO" if simulate else f"QueueGlide · GPU {policy.gpu}"
     panel = QWidget()
     panel.setWindowTitle(title)
     panel.setWindowFlag(Qt.WindowType.WindowStaysOnTopHint)
@@ -116,7 +116,7 @@ def run(
     menu = QMenu()
     menu.addAction(title).triggered.connect(show_panel)
     menu.addSeparator()
-    menu.addAction("×  GPU Sentinel").triggered.connect(app.quit)
+    menu.addAction("×  QueueGlide").triggered.connect(app.quit)
     tray.setContextMenu(menu)
     tray.activated.connect(
         lambda reason: (

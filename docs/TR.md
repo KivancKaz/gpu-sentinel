@@ -1,11 +1,23 @@
+# QueueGlide
+
+GPU Sentinel artık QueueGlide adını taşıyor. Eski komutlar çalışmaya devam ediyor.
+
+## TokenSpare ile kullanım
+
+Yerel model yüklenmeden önce aşağıdaki komutla yaklaşık beş dakika ölçüm alın. Yeni bir dosya adı seçin.
+
+    python -m gpu_sentinel profile --samples 60 --interval 5 --grace 30 --output availability.json
+
+[TokenSpare](https://github.com/KivancKaz/tokenspare) uygulamasında **LocalLens → QueueGlide replay → Import profile** bölümünden dosyayı seçin. Her istek her ölçümle ayrı ayrı karşılaştırılır. Sonuç, geçmişteki ölçümlere ve seçtiğiniz model ayarlarına dayanır. Ölçüm saati, işlem adı ve cihaz kimliği dosyaya yazılmaz.
+
 ## Hızlı başlangıç
 
 Windows'ta ZIP'i açın. Örnek veriler için DEMO.cmd, canlı görünüm için START.cmd dosyasını çalıştırın. Taşınabilir sürümde Python 3.10+ ile dosyayı doğrudan açın. Aşağıdaki komutlar da kullanılabilir.
 
-    python GPU-Sentinel-0.6.1.pyz
-    python GPU-Sentinel-0.6.1.pyz dashboard --demo
+    python QueueGlide.pyz
+    python QueueGlide.pyz dashboard --demo
 
-![GPU Sentinel 0.6.0 Türkçe paneli, örnek veriler](dashboard-tr.png)
+![QueueGlide 0.7.0 Türkçe paneli, örnek veriler](dashboard-tr.png)
 
 Üstteki 🎨 menüsünden tema seçin. Orijinal yeşil tema ve altı yeni seçenek vardır. Açık temadaki altın rengi, beyaz arka planda okunabilirliği artırır. Seçim aynı panel oturumunda sayfa yenilenince korunur. Yeni oturumu belirli bir temayla başlatmak için `python -m gpu_sentinel dashboard --theme dark-blue` kullanabilirsiniz.
 

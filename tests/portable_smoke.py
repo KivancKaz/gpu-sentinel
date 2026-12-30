@@ -10,7 +10,7 @@ from urllib.request import urlopen
 
 wheel, archive = [Path(value).resolve() for value in sys.argv[1:]]
 with TemporaryDirectory() as root:
-    dest = Path(root) / "Çağrı Işık" / "GPU Sentinel"
+    dest = Path(root) / "Çağrı Işık" / "QueueGlide"
     subprocess.run(
         [
             sys.executable,
@@ -43,7 +43,7 @@ assert 'örnek' in settings(sys.argv[1])[0].block"""
         version = subprocess.check_output(
             [sys.executable, *args, "--version"], env=runtime, cwd=root, text=True
         )
-        assert version.strip() == "GPU Sentinel " + wheel.name.split("-")[1]
+        assert version.strip() == "QueueGlide " + wheel.name.split("-")[1]
         test_signal = Path(root) / "blocked.sentinel.json"
         import time
         test_signal.write_text(json.dumps(dict(schema="gpu-sentinel/1", gpu=0,
@@ -72,7 +72,7 @@ assert 'örnek' in settings(sys.argv[1])[0].block"""
             address = proc.stdout.readline().strip().split("#")[0]
             with urlopen(address, timeout=5) as response:
                 html = response.read().decode("utf-8")
-                assert "__LOCALES__" not in html and "GPU Sentinel" in html
+                assert "__LOCALES__" not in html and "QueueGlide" in html
                 assert "function chart()" in html
         finally:
             proc.terminate()

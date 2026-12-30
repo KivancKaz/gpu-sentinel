@@ -136,7 +136,7 @@ class _Channel:
                 if self.kind == "webhook":
                     _post(self.url, event, self.credential)
                 else:
-                    text = "GPU Sentinel · GPU {gpu} · {state} · {action}".format(
+                    text = "QueueGlide · GPU {gpu} · {state} · {action}".format(
                         **event
                     )
                     if event["thermal"]:
@@ -148,7 +148,7 @@ class _Channel:
                     _post(self.url, body, "")
             except Exception:
                 # Never print exceptions that could include a URL or a credential.
-                print("GPU Sentinel delivery failed: " + self.kind, file=sys.stderr)
+                print("QueueGlide delivery failed: " + self.kind, file=sys.stderr)
 
     def stop(self):
         with self.condition:

@@ -27,11 +27,11 @@ def main(argv=None):
     if "--" in args:
         split = args.index("--")
         command, args = args[split + 1 :], args[:split]
-    parser = argparse.ArgumentParser(prog="gpu-sentinel")
-    parser.add_argument("--version", action="version", version=f"GPU Sentinel {__version__}")
+    parser = argparse.ArgumentParser(prog="queueglide")
+    parser.add_argument("--version", action="version", version=f"QueueGlide {__version__}")
     parser.add_argument(
         "action",
-        choices=["status", "wait", "run", "dashboard", "health", "watch", "tray", "doctor"],
+        choices=["profile", "status", "wait", "run", "dashboard", "health", "watch", "tray", "doctor"],
     )
     for name, default in [
         ("gpu", 0),
@@ -51,6 +51,7 @@ def main(argv=None):
         )
     parser.add_argument("--block", action="append", default=[])
     parser.add_argument("--config")
+    parser.add_argument("--output", help="Write profile JSON to a new file")
     parser.add_argument("--signal", help="Require a fresh watcher permit for status/wait/run, or write it with watch")
     parser.add_argument(
         "--hooks", action="store_true", help="Enable configured watch notifications"
@@ -59,6 +60,8 @@ def main(argv=None):
     config = parser.parse_args(args)
     if config.signal is not None and (not config.signal or config.action not in ("status","wait","run","watch")):
         parser.error("--signal needs a path and a supported action")
+    if config.output is not None and config.action != "profile":
+        parser.error("--output requires profile")
     if config.hooks and config.action != "watch":
         parser.error("--hooks requires watch")
     if bool(command) != (config.action == "run"):
@@ -80,6 +83,16 @@ def main(argv=None):
         policy = Policy(
             **values, quiet=base.quiet, block=base.block + tuple(config.block)
         )
+        if config.action == "profile":
+            from .profile import profile
+
+            result = profile(policy, config.samples, config.interval, grace)
+            if config.output is None:
+                print(json.dumps(result))
+            else:
+                with open(config.output, "x", encoding="utf-8") as stream:
+                    json.dump(result, stream)
+            return 2 if result["unknown"] == result["samples"] else 0
         if config.action == "watch":
             if not config.signal:
                 parser.error("watch needs a dedicated --signal file")

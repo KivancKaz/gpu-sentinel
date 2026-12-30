@@ -1,12 +1,26 @@
-# GPU Sentinel
+# QueueGlide
 
-Let a render wait until you finish playing. GPU Sentinel checks NVIDIA load, free VRAM, temperature and running apps before it starts your next command. It runs locally on Windows and Linux.
+Let a render wait until you finish playing. QueueGlide checks NVIDIA load, free VRAM, temperature and running apps before it starts your next command. It runs locally on Windows and Linux.
 
 **[Download the source ZIP](https://github.com/KivancKaz/gpu-sentinel/archive/refs/heads/main.zip)** · [Türkçe rehber](docs/TR.md) · [MIT license](LICENSE)
 
-![GPU Sentinel dashboard showing simulated GPU usage and a health report with five available readings](docs/dashboard.png)
+![QueueGlide dashboard showing simulated GPU usage and a health report with five available readings](docs/dashboard.png)
 
 *Demo data. The health check reads available sensors without running a stress test. It cannot estimate remaining GPU life.*
+
+## Replay GPU availability in TokenSpare
+
+QueueGlide was previously called GPU Sentinel. Existing `gpu-sentinel` commands, Python imports and signal files still work. Installing the current package also provides the `queueglide` command.
+
+Run this before loading a local model, while using the computer normally. It samples one GPU for about five minutes and creates a new file in the current directory. Choose an unused filename.
+
+    python -m gpu_sentinel profile --gpu 0 --samples 60 --interval 5 --grace 30 --output availability.json
+
+Open [TokenSpare](https://github.com/KivancKaz/tokenspare), load your usage data and choose **LocalLens → QueueGlide replay → Import profile**. You can also use **Try example** without an NVIDIA GPU.
+
+The profiler runs the local checks without launching jobs or sending notifications. Each sample is classified as unknown, blocked, waiting through the grace period or eligible. A gap over ten seconds restarts the grace period. Eligible readings are grouped by free MiB rounded down to multiples of 256. The saved file contains counts only, without sample order, timestamps, hardware identifiers or process names. Aggregate availability can still reveal usage patterns. Keep the file local.
+
+Use 1–3,600 samples and a 1–9 second interval. The defaults are three samples at five-second intervals, with zero grace unless configured. Use `--config` to apply your queue policy. Omit `--output` for JSON on stdout. Exit code 2 with an all-unknown profile means no usable readings. A profile cannot grant permission to start a job.
 
 ## Appearance
 
