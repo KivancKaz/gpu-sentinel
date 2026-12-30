@@ -1,0 +1,105 @@
+"""Read-only GPU checks and cooperative batch scheduling."""
+import csv
+import io
+import math
+import os
+import subprocess
+import time
+from dataclasses import dataclass
+
+DEFAULT_BLOCK = ("cs2", "gta5", "gta5_enhanced", "valorant-win64-shipping",
+                 "fortniteclient-win64-shipping", "blender", "ffmpeg")
+
+
+@dataclass(frozen=True)
+class Policy:
+    gpu: int = 0
+    max_load: int = 15
+    min_free: int = 4096
+    max_temp: int = 70
+    block: tuple = DEFAULT_BLOCK
+
+    def __post_init__(self):
+        if any(type(n) is not int for n in
+               (self.gpu, self.max_load, self.min_free, self.max_temp)):
+            raise ValueError("Expected integer thresholds")
+        if not (self.gpu >= 0 and 0 <= self.max_load <= 100 and
+                self.min_free >= 0 and 0 < self.max_temp <= 100):
+            raise ValueError("Invalid GPU index or threshold")
+
+
+def capture(args):
+    return subprocess.run(args, capture_output=True, text=True, timeout=5,
+                          check=True).stdout
+
+
+def normalize(name):
+    return name.strip().casefold().removesuffix(".exe")
+
+
+def processes(windows):
+    if windows:
+        rows = csv.reader(io.StringIO(capture(["tasklist", "/FO", "CSV", "/NH"])),
+                          strict=True)
+        names = []
+        for row in rows:
+            if not row:
+                continue
+            if len(row) < 2 or not row[1].isdigit():
+                raise ValueError("Invalid tasklist result")
+            names.append(row[0])
+    else:
+        names = capture(["ps", "-e", "-o", "comm="]).splitlines()
+    if not any(n.strip() for n in names):
+        raise ValueError("Process list unavailable")
+    return {normalize(os.path.basename(name)) for name in names}
+
+
+def check(policy=Policy()):
+    """Return an instantaneous decision. An unknown state always blocks work."""
+    try:
+        raw = capture(["nvidia-smi", "-i", str(policy.gpu),
+                       "--query-gpu=utilization.gpu,memory.free,memory.total,temperature.gpu",
+                       "--format=csv,noheader,nounits"])
+        load, free, total, temp = map(int, raw.strip().split(","))
+        if not (0 <= load <= 100 and 0 <= free <= total and total > 0
+                and 0 <= temp <= 150):
+            raise ValueError("Invalid GPU telemetry")
+        running = processes(os.name == "nt")
+        reasons = []
+        if load > policy.max_load:
+            reasons.append("gpu_load")
+        if free < policy.min_free:
+            reasons.append("free_vram")
+        if temp >= policy.max_temp:
+            reasons.append("temperature")
+        for name in policy.block:
+            key = normalize(name)
+            if key in running or (os.name != "nt" and key[:15] in running):
+                reasons.append("process:" + key)
+        return dict(state="busy" if reasons else "ready", gpu=policy.gpu,
+                    load_pct=load, free_mib=free, total_mib=total,
+                    temp_c=temp, reasons=reasons)
+    except (OSError, subprocess.SubprocessError, ValueError, csv.Error) as error:
+        return dict(state="unknown", gpu=policy.gpu, reasons=[str(error)])
+
+
+def wait_ready(policy=Policy(), *, samples=3, interval=5, timeout=600,
+               report=None):
+    """Require consecutive good readings. Return False on deadline or error."""
+    if (type(samples) is not int or samples < 1 or
+            not all(math.isfinite(x) and x > 0 for x in (interval, timeout))):
+        raise ValueError("Expected positive samples, interval and timeout")
+    deadline = time.monotonic() + timeout
+    streak = 0
+    while time.monotonic() < deadline:
+        result = check(policy)
+        if report:
+            report(result)
+        if result["state"] == "unknown" or time.monotonic() >= deadline:
+            return False
+        streak = streak + 1 if result["state"] == "ready" else 0
+        if streak >= samples:
+            return True
+        time.sleep(max(0, min(interval, deadline - time.monotonic())))
+    return False
