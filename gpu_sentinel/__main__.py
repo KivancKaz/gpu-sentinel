@@ -7,12 +7,15 @@ from . import DEFAULT_BLOCK, Policy, check, wait_ready
 
 def main(argv=None):
     args = list(sys.argv[1:] if argv is None else argv)
+    if args[:1] == ["dashboard"]:
+        from .dashboard import main as dashboard
+        return dashboard(args[1:])
     command = []
     if "--" in args:
         split = args.index("--")
         command, args = args[split + 1:], args[:split]
     parser = argparse.ArgumentParser(prog="gpu-sentinel")
-    parser.add_argument("action", choices=["status", "wait", "run"])
+    parser.add_argument("action", choices=["status", "wait", "run", "dashboard"])
     for name, default in [("gpu", 0), ("max-load", 15), ("min-free", 4096),
                           ("max-temp", 70), ("samples", 3), ("interval", 5),
                           ("timeout", 600)]:

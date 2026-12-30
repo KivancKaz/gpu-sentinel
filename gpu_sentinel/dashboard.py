@@ -1,0 +1,112 @@
+"""Read-only personal dashboard served on a random loopback port."""
+import argparse
+import json
+import math
+import os
+import secrets
+import threading
+import time
+import webbrowser
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from . import DEFAULT_BLOCK, processes
+from . import hardware as hw
+
+
+def demo(i):
+    load = round(40 + 26*math.sin(i/4) + 12*math.cos(i/1.6))
+    return dict(cpu=round(25+10*math.sin(i/2)), ram=[32, 18+math.cos(i/4)],
+                cards=[dict(name="NVIDIA GeForce RTX 5080", index=0, driver="Demo",
+                            load=load, free=11800-load*47, total=16384,
+                            temp=round(42+load*.35), power=round(60+load*2.9), fan=38)],
+                blocked=[], demo=True)
+
+
+def monitor(state, simulate):
+    previous = None
+    i = 0
+    while True:
+        if simulate:
+            data = demo(i)
+        else:
+            now = hw.optional(hw.ticks)
+            mem = hw.optional(hw.memory)
+            running = hw.optional(lambda: processes(os.name == 'nt'))
+            data = dict(cpu=hw.cpu_load(previous, now),
+                        ram=[n/hw.GIB for n in mem] if mem and mem[0] > 0 else None,
+                        cards=hw.optional(hw.cards, []), demo=False,
+                        blocked=None if running is None else [
+                            n for n in DEFAULT_BLOCK if n in running or
+                            (not hw.WINDOWS and n[:15] in running)])
+            previous = now
+        data.update(seq=i, timestamp=time.time())
+        state['sample'] = data
+        i += 1
+        time.sleep(2)
+
+
+def identify(state, simulate):
+    state['inventory'] = ([('İşlemci', 'AMD Ryzen 7 9700X · 8 çekirdek'),
+                           ('Anakart', 'ASUS PRIME B850M-K'),
+                           ('Bellek', '2 × 16 GiB DDR5'),
+                           ('Depolama', 'NVMe SSD · 1 TB'),
+                           ('İşletim sistemi', 'Windows 11')] if simulate else hw.inventory())
+
+
+def server(state):
+    token = secrets.token_urlsafe(28)
+    html = Path(__file__).with_name('panel.html').read_bytes()
+
+    class Handler(BaseHTTPRequestHandler):
+        def log_message(self, *args):
+            pass
+
+        def do_GET(self):
+            if self.headers.get('Host') != f'127.0.0.1:{self.server.server_port}':
+                return self.send_error(403)
+            if self.path == '/':
+                body, mime = html, 'text/html'
+            elif self.path == '/data' and self.headers.get('X-Sentinel') == token:
+                body, mime = json.dumps(state.copy(), allow_nan=False).encode(), 'application/json'
+            else:
+                return self.send_error(404)
+            self.send_response(200)
+            self.send_header('Content-Type', mime+'; charset=utf-8')
+            self.send_header('Content-Length', str(len(body)))
+            self.send_header('Cache-Control', 'no-store')
+            self.send_header('Referrer-Policy', 'no-referrer')
+            self.send_header('Content-Security-Policy', "default-src 'none'; connect-src 'self'; "
+                             "script-src 'unsafe-inline'; style-src 'unsafe-inline'; "
+                             "frame-ancestors 'none'; base-uri 'none'")
+            self.end_headers()
+            self.wfile.write(body)
+
+    http = ThreadingHTTPServer(('127.0.0.1', 0), Handler)
+    return http, f'http://127.0.0.1:{http.server_port}/#{token}'
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--demo', action='store_true')
+    parser.add_argument('--no-browser', action='store_true')
+    args = parser.parse_args(argv)
+    state = dict(inventory=None, sample=None)
+    if args.demo:
+        start = time.time()
+        state['examples'] = [dict(demo(t), timestamp=start+t*2) for t in range(-59, 0)]
+    http, url = server(state)
+    for fn in (monitor, identify):
+        threading.Thread(target=fn, args=(state, args.demo), daemon=True).start()
+    print(url, flush=True)
+    if not args.no_browser:
+        webbrowser.open(url)
+    try:
+        http.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        http.server_close()
+
+
+if __name__ == '__main__':
+    main()

@@ -1,8 +1,23 @@
-# GPU Sentinel 0.1.0
+# GPU Sentinel 0.2.0
 
 A local gate for NVIDIA jobs on Windows and Linux. Python 3.10+ and
 nvidia-smi on PATH are required. Process checks use tasklist or ps.
-No Python dependencies, network, scheduled tasks or driver changes.
+No third-party runtime dependencies. The optional dashboard listens on loopback only.
+
+## Türkçe panel
+
+Windows'ta Python 3.10 veya üstünü kurup arşivi çıkarın. START.cmd gerçek ölçümleri açar. DEMO.cmd yalnızca örnek verilerle çalışır. Linux'ta proje klasöründe aşağıdaki ilk komutu kullanın.
+
+    python -m gpu_sentinel dashboard
+    python -m gpu_sentinel dashboard --demo
+    python -m gpu_sentinel dashboard --no-browser
+
+- Genel bakışta kart seçin. Grafik son 60 örneği, CSV son 900 örneği içerir. Kart değişince geçmiş sıfırlanır.
+- Donanım sekmesi yerel bileşenleri listeler. JSON indirmeden önce listeyi kontrol edin. Windows PowerShell ve CIM, Linux lsblk ve lspci verileri erişim ölçüsünde kullanılır.
+- Eşikler sekmesi geçici önizleme yapar ve eşdeğer CLI komutunu gösterir. Sistem ayarlarını değiştirmez.
+- Yerel panel adresini paylaşmayın. İzlemeyi bitirmek için terminalde Ctrl+C kullanın. Tarayıcı kendiliğinden açılmazsa terminaldeki adresi aynı bilgisayarda açın.
+
+[Kaynaklar, kararlar ve doğrulama planı](docs/ARASTIRMA.md)
 
 ## Windows hızlı başlangıç
 
