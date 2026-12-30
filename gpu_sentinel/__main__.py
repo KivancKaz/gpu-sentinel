@@ -1,5 +1,7 @@
 import argparse
 import json
+import signal
+import threading
 import subprocess
 import sys
 
@@ -10,6 +12,9 @@ from .scheduler import settings, watch
 
 def main(argv=None):
     args = list(sys.argv[1:] if argv is None else argv)
+    if args[:1] == ["doctor"]:
+        from .doctor import main as doctor
+        return doctor(args[1:])
     if args[:1] == ["tray"]:
         from .tray_ui import main as tray
 
@@ -25,7 +30,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(prog="gpu-sentinel")
     parser.add_argument(
         "action",
-        choices=["status", "wait", "run", "dashboard", "health", "watch", "tray"],
+        choices=["status", "wait", "run", "dashboard", "health", "watch", "tray", "doctor"],
     )
     for name, default in [
         ("gpu", 0),
@@ -73,10 +78,17 @@ def main(argv=None):
         if config.action == "watch":
             if not config.signal:
                 parser.error("watch needs a dedicated --signal file")
+            previous = {}
+            if threading.current_thread() is threading.main_thread():
+                for sig in (signal.SIGINT, signal.SIGTERM):
+                    previous[sig] = signal.signal(sig, signal.default_int_handler)
             try:
                 watch(policy, grace, config.signal, enable_hooks=config.hooks)
             except KeyboardInterrupt:
                 return 0
+            finally:
+                for sig, handler in previous.items():
+                    signal.signal(sig, handler)
         if config.action == "health":
             result = inspect_gpu(policy.gpu, policy.max_temp)
             print(json.dumps(result))

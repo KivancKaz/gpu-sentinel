@@ -387,7 +387,7 @@
       >
         <path d="M17 2 32 8v10Q31 29 17 36 3 29 2 18V8Z" />
         <path d="M6 18h6l4-8 4 15 3-7h5" /></svg
-      >GPU Sentinel <small>v0.4</small>
+      >GPU Sentinel <small>v0.5</small>
     </div>
     <div class="row">
       <select id="language"></select
@@ -1123,6 +1123,7 @@
         setTimeout(poll, 2000);
       }
     }
+    $("language").value = "__LANG__";
     localize();
     poll();
   </script>

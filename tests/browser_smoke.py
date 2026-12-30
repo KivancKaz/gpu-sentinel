@@ -11,7 +11,7 @@ from playwright.sync_api import sync_playwright
 def inspect(page, demo):
     args = [sys.executable, "-m", "gpu_sentinel", "dashboard", "--no-browser"]
     if demo:
-        args.append("--demo")
+        args.extend(["--demo","--lang","en"])
     proc = subprocess.Popen(args, stdout=subprocess.PIPE, text=True)
     try:
         page.goto(proc.stdout.readline().strip())
@@ -26,6 +26,7 @@ def inspect(page, demo):
             assert "DEMO" in page.inner_text("#verdict")
             if os.environ.get("PREVIEW"):
                 page.screenshot(path=os.environ["PREVIEW"], full_page=True)
+            assert page.locator("html").get_attribute("lang")=="en"
             assert "5/6" in page.inner_text("#verdict")
             page.evaluate("report.timestamp -= 9;refreshAge()")
             assert page.locator("#result").get_attribute("data-stale") == "true"
