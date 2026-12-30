@@ -57,7 +57,17 @@ else:
                 time.sleep(0.2)
             raise AssertionError(expected)
 
+        def launch_once(expected):
+            result = subprocess.run(
+                [sys.executable, "-m", "gpu_sentinel", "run", "--samples", "1",
+                 "--signal", str(target), "--", sys.executable, "-c", "print('launched')"],
+                env=env, capture_output=True, text=True, timeout=8,
+            )
+            assert result.returncode == expected, result.stderr
+            assert result.stdout.strip() == ("launched" if expected == 0 else "")
+
         wait_for("ready")
+        launch_once(0)
         load.write_text("97")
         wait_for("busy")
         load.write_text("0")
@@ -65,6 +75,8 @@ else:
         watcher.send_signal(signal.SIGINT)
         watcher.wait(timeout=4)
         wait_for("stopped")
+        # The local probe is still idle, but the stopped watcher must veto the job.
+        launch_once(2)
     finally:
         for child in (watcher, dashboard):
             if child.poll() is None:

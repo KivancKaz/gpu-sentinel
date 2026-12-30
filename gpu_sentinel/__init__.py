@@ -167,8 +167,31 @@ def check(policy=Policy()):
         return dict(state="unknown", gpu=policy.gpu, reasons=[str(error)])
 
 
+def check_admission(policy=Policy(), signal_path=None):
+    """A watcher can veto local admission, never override local checks."""
+    result = check(policy)
+    if signal_path is None or result["state"] == "unknown":
+        return result
+    from .scheduler import read_signal
+
+    record = read_signal(signal_path)
+    if record is None:
+        return dict(result, state="unknown", reasons=result["reasons"] + ["signal_unavailable"])
+    if record["gpu"] != policy.gpu:
+        return dict(result, state="unknown", reasons=result["reasons"] + ["signal_wrong_gpu"])
+    state = record["state"]
+    if state in ("unknown", "stopped"):
+        return dict(result, state="unknown", reasons=result["reasons"] + ["signal_" + state])
+    if not record["allowed"]:
+        reason = "signal_wait" if state == "ready" else "signal_" + state
+        return dict(result, state="busy", reasons=result["reasons"] + [reason],
+                    remaining_s=record["remaining_s"])
+    return result
+
+
 def wait_ready(
-    policy=Policy(), *, samples=3, interval=5, timeout=600, report=None, grace=0
+    policy=Policy(), *, samples=3, interval=5, timeout=600, report=None, grace=0,
+    signal_path=None
 ):
     """Require consecutive good readings. Return False on deadline or error."""
     if (
@@ -183,23 +206,26 @@ def wait_ready(
     deadline = time.monotonic() + timeout
     streak = 0
     while time.monotonic() < deadline:
-        result = check(policy)
+        result = check_admission(policy, signal_path)
         if report:
             report(result)
         if result["state"] == "unknown" or time.monotonic() >= deadline:
             return False
         streak = streak + 1 if result["state"] == "ready" else 0
-        if grace:
-            now = time.monotonic()
-            if not streak:
-                since = None
-            elif since is None or now - previous > interval + 5:
-                since = now
-                streak = 1
-            previous = now
-            if since is not None and now - since >= grace and streak >= samples:
-                return True
-        elif streak >= samples:
+        now = time.monotonic()
+        if not streak:
+            since = None
+        elif since is None or now - previous > interval + 5:
+            since = now
+            streak = 1
+        previous = now
+        if since is not None and now - since >= grace and streak >= samples:
+            if signal_path is not None:
+                from .scheduler import permitted
+                if not permitted(signal_path, policy.gpu):
+                    if report:
+                        report(dict(state="unknown", gpu=policy.gpu, reasons=["signal_changed"]))
+                    return False
             return True
         time.sleep(max(0, min(interval, deadline - time.monotonic())))
     return False

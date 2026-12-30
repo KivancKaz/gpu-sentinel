@@ -32,6 +32,13 @@ For a long-lived queue, start these in separate terminals from the same director
     python -m gpu_sentinel watch --config settings.night.json --signal queue.sentinel.json
     python -m gpu_sentinel dashboard --lang en --signal queue.sentinel.json
 
+On the development branch, a worker can use the signal directly. Run this from the same directory while the watcher is active.
+
+    python -m gpu_sentinel status --signal queue.sentinel.json
+    python -m gpu_sentinel run --signal queue.sentinel.json -- python -c "print('Ready')"
+
+The watcher and local checks must both permit the job. A busy watcher or a remaining grace period resets the local streak. A missing, expired, stopped or mismatched signal returns code 2 without launching. The signal is checked again immediately before returning permission. This does not reserve a GPU or stop jobs already running. Use the same --gpu index in both terminals.
+
 The watch row shows the actual signal. The preview uses separate sliders. Your worker must check the signal before each job.
 
     from gpu_sentinel.scheduler import permitted

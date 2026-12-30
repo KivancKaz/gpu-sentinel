@@ -5,7 +5,7 @@ import threading
 import subprocess
 import sys
 
-from . import Policy, check, wait_ready
+from . import Policy, check_admission, wait_ready
 from .health import inspect_gpu
 from .scheduler import settings, watch
 
@@ -50,12 +50,16 @@ def main(argv=None):
         )
     parser.add_argument("--block", action="append", default=[])
     parser.add_argument("--config")
-    parser.add_argument("--signal")
+    parser.add_argument("--signal", help="Require a fresh watcher permit for status/wait/run, or write it with watch")
     parser.add_argument(
         "--hooks", action="store_true", help="Enable configured watch notifications"
     )
     parser.add_argument("--grace", type=int)
     config = parser.parse_args(args)
+    if config.signal is not None and (not config.signal or config.action not in ("status","wait","run","watch")):
+        parser.error("--signal needs a path and a supported action")
+    if config.hooks and config.action != "watch":
+        parser.error("--hooks requires watch")
     if bool(command) != (config.action == "run"):
         parser.error("Only run requires -- COMMAND [ARGS...]")
     try:
@@ -94,7 +98,7 @@ def main(argv=None):
             print(json.dumps(result))
             return {"ok": 0, "warning": 1, "unknown": 2}[result["status"]]
         if config.action == "status":
-            result = check(policy)
+            result = check_admission(policy, config.signal)
             print(json.dumps(result))
             return {"ready": 0, "busy": 1, "unknown": 2}[result["state"]]
 
@@ -108,6 +112,7 @@ def main(argv=None):
             timeout=config.timeout,
             report=report,
             grace=grace,
+            signal_path=config.signal,
         ):
             return 2
         return subprocess.run(command, check=False).returncode if command else 0

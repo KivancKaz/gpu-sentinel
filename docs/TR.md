@@ -21,6 +21,13 @@ Aynı dizinde iki terminal açın. İlk komutun ürettiği izin dosyasını ikin
     python -m gpu_sentinel watch --config settings.night.json --signal queue.sentinel.json
     python -m gpu_sentinel dashboard --signal queue.sentinel.json
 
+Geliştirme dalında ikinci terminalden doğrudan izleyici izniyle komut başlatabilirsiniz.
+
+    python -m gpu_sentinel status --signal queue.sentinel.json
+    python -m gpu_sentinel run --signal queue.sentinel.json -- python -c "print('Ready')"
+
+İzleyici izni ve yerel kontroller birlikte sağlanmalıdır. İzleyici meşgulse veya bekleme süresi dolmadıysa yerel sayaç sıfırlanır. Eksik, eski, durdurulmuş ya da başka bir karta ait sinyalde komut çalıştırılmaz ve çıkış kodu 2 olur. İzin son anda yeniden okunur. Bu kontrol GPU'yu ayırmaz ve çalışan işleri durdurmaz.
+
 Aynı sinyal yoluna ikinci izleyici yazamaz. .lock dosyası normal çıkıştan sonra disk üzerinde kalabilir. İzleyici çalışırken dosyayı silmeyin. Yerel dosya sistemi kullanın. Sinyalin kesilmesi en geç sekiz saniyede izni geçersiz kılar.
 
 [Üç inceleme turu ve doğrulama](REVIEW-0.4.md)
