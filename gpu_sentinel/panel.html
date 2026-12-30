@@ -4,7 +4,7 @@
     name="viewport"
     content="width=device-width,initial-scale=1"
   />
-  <title>GPU Sentinel • Sistem izleme</title>
+  <title>GPU Sentinel</title>
   <style>
     * {
       box-sizing: border-box;
@@ -281,6 +281,97 @@
         gap: 5px;
       }
     }
+    header,
+    .intro,
+    nav,
+    .row,
+    .spread {
+      flex-wrap: wrap;
+    }
+    #language {
+      max-width: 165px;
+    }
+    #health {
+      background: var(--lime);
+      color: #131b0d;
+      font-weight: 650;
+    }
+    button:disabled {
+      opacity: 0.58;
+    }
+    #result {
+      margin-top: 16px;
+      border-inline-start: 4px solid var(--dim);
+    }
+    #result.ok {
+      border-color: var(--lime);
+    }
+    #result.warning {
+      border-color: #ffad62;
+    }
+    #details {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      gap: 12px;
+      margin: 18px 0;
+    }
+    #details b {
+      display: block;
+      margin-top: 6px;
+    }
+    [data-flag="true"] {
+      color: #ffad62;
+    }
+    #events {
+      margin-top: 18px;
+    }
+    nav {
+      row-gap: 0;
+    }
+    code,
+    .item,
+    main,
+    button {
+      overflow-wrap: anywhere;
+    }
+    code,
+    canvas,
+    b.value,
+    .value,
+    small,
+    #clock {
+      direction: ltr;
+    }
+    @media (max-width: 620px) {
+      header {
+        gap: 10px;
+      }
+      .brand {
+        width: 100%;
+      }
+      header .row {
+        width: 100%;
+        justify-content: space-between;
+      }
+      .value {
+        font-size: 21px;
+      }
+      .item {
+        grid-template-columns: 1fr;
+      }
+      .metrics .card {
+        padding: 10px;
+      }
+      nav {
+        column-gap: 12px;
+      }
+      nav button {
+        font-size: 13px;
+      }
+      .row {
+        max-width: 100%;
+      }
+    }
   </style>
   <header>
     <div class="brand">
@@ -293,88 +384,97 @@
       >
         <path d="M17 2 32 8v10Q31 29 17 36 3 29 2 18V8Z" />
         <path d="M6 18h6l4-8 4 15 3-7h5" /></svg
-      >GPU Sentinel <small>v0.2</small>
+      >GPU Sentinel <small>v0.3</small>
     </div>
     <div class="row">
-      <time id="clock"></time><span id="mode">Bağlanıyor</span>
+      <select id="language"></select
+      ><time id="clock"></time><span id="mode">…</span>
     </div>
   </header>
+
   <main>
     <nav>
-      <button aria-selected="true">Genel bakış</button><button>Donanım</button
-      ><button>Eşikler</button>
+      <button aria-selected="true" data-t="2"></button
+      ><button data-t="3"></button><button data-t="4"></button
+      ><button data-t="26"></button>
     </nav>
     <div id="alert" role="status"></div>
     <section>
       <div class="spread intro">
         <div>
-          <small id="driver">GRAFİK İŞLEMCİSİ</small>
-          <h1 id="title">Sistem taranıyor…</h1>
+          <small id="driver">GPU</small>
+          <h1 id="title">…</h1>
         </div>
         <div class="row">
-          <select id="gpu" aria-label="GPU seçimi" hidden></select
-          ><button id="save" disabled>CSV indir ↓</button>
+          <select id="gpu" aria-label="GPU" hidden></select
+          ><button id="save" disabled>CSV ↓</button
+          ><button id="health" data-t="5" disabled></button>
         </div>
+      </div>
+      <div class="card" id="result" hidden role="status">
+        <div class="spread">
+          <h2 id="verdict"></h2>
+          <small id="checked"></small
+          ><button id="close" aria-label="×">×</button>
+        </div>
+        <div id="details"></div>
+        <p data-t="22"></p>
       </div>
       <div class="grid">
         <div class="card">
           <div class="spread">
-            <h2>GPU kullanımı</h2>
+            <h2>GPU · <span data-t="12"></span></h2>
             <b class="value" id="load" style="color: var(--lime)">—</b>
           </div>
-          <canvas id="chart" aria-label="GPU kullanımı geçmişi"></canvas>
+          <canvas id="chart" aria-label="GPU %"></canvas>
           <div class="spread">
-            <small id="range">Ölçüm bekleniyor</small><small id="peak"></small>
+            <small id="range"></small><small id="peak"></small>
           </div>
         </div>
         <div class="card" id="status">
           <div class="spread" style="border: 0">
-            <h2>İş kontrolü</h2>
-            <span id="badge">Bekleniyor</span>
+            <h2 data-t="16"></h2>
+            <span id="badge">…</span>
           </div>
           <p id="summary"></p>
           <div>
-            <div class="spread"><label>Boş VRAM</label><b id="free">—</b></div>
-            <div class="spread"><label>Güç</label><b id="power">—</b></div>
-            <div class="spread"><label>Fan</label><b id="fan">—</b></div>
+            <div class="spread">
+              <label>VRAM · <span data-t="13"></span></label><b id="free">—</b>
+            </div>
+            <div class="spread">
+              <label data-t="10"></label><b id="power">—</b>
+            </div>
+            <div class="spread">
+              <label data-t="11"></label><b id="fan">—</b>
+            </div>
           </div>
         </div>
       </div>
       <div class="metrics" id="metrics"></div>
-      <footer>
-        Yalnızca izleme · Panel iş başlatmaz. Karar anlık ölçüme dayanır. Eksik
-        sensör verileri “—” ile gösterilir.
-      </footer>
+      <footer>— = <span data-t="8"></span></footer>
     </section>
     <section hidden>
       <div class="spread">
-        <h1>Donanım</h1>
-        <button id="export" disabled>JSON indir ↓</button>
+        <h1 data-t="3"></h1>
+        <button id="export" disabled>JSON ↓</button>
       </div>
-      <p>
-        Yerel sistemin bildirdiği bileşenler. Seri numaraları rapora eklenmez.
-      </p>
-      <div class="card" id="parts" style="margin-top: 20px"></div>
-      <footer>
-        Eksik parçalar için sürücüleri ve sistem erişimini kontrol edin. Donanım
-        listesi panel başlatılırken okunur.
-      </footer>
+      <div class="card" id="parts"></div>
     </section>
     <section hidden>
-      <h1>İş kontrolü eşikleri</h1>
-      <p>
-        Bu ayarlar yalnızca bu sekmedeki değerlendirmeyi değiştirir. Komut
-        satırında kullanmak için aşağıdaki komutu kopyalayın.
-      </p>
-      <div class="card limits" id="limits"></div>
+      <h1 data-t="4"></h1>
+      <p data-t="16"></p>
+      <div id="limits" class="card limits"></div>
       <div class="card limits">
-        <code id="cmd" style="overflow-wrap: anywhere"></code
-        ><button id="reset">Varsayılanlara dön</button>
+        <code id="cmd"></code><button id="reset" data-t="17"></button>
       </div>
-      <footer>
-        Oyun denetimi tanımlı işlem adlarıyla sınırlıdır. CPU ve RAM bilgi
-        amaçlıdır.
-      </footer>
+    </section>
+    <section hidden>
+      <div class="spread">
+        <h1 data-t="26"></h1>
+        <button id="eventexport">JSON ↓</button>
+      </div>
+      <p data-t="16"></p>
+      <div id="events" class="card"></div>
     </section>
   </main>
   <script>
@@ -383,25 +483,49 @@
       valid = Number.isFinite;
     const put = (id, v) => ($(id).textContent = v),
       fmt = (v, u = "", d = 0) =>
-        valid(v) ? v.toFixed(d).replace(".", ",") + u : "—";
+        valid(v)
+          ? v.toLocaleString(lang, {
+              minimumFractionDigits: d,
+              maximumFractionDigits: d,
+              useGrouping: false,
+            }) + u
+          : "—";
     let data = null,
       historyRows = [],
       last = -1,
       rows = [],
       lost = false;
+
+    const dictionary = new Map(
+      "__LOCALES__"
+        .trim()
+        .split("\n")
+        .map((line) => {
+          const fields = line.split("|");
+          return [fields[0], fields];
+        }),
+    );
+    let lang = "tr",
+      report = null,
+      checking = false,
+      events = [],
+      requestId = 0;
+    const t = (i) => dictionary.get(lang)[i];
+    for (const [key, fields] of dictionary)
+      $("language").add(new Option(fields[1], key));
     const settings = [
-      ["max", "En yüksek GPU kullanımı", 0, 100, 15, " %", 1],
-      ["min", "En az boş VRAM", 0, 49152, 4096, " MiB", 256],
-      ["hot", "Sıcaklık sınırı", 40, 100, 70, " °C", 1],
+      ["max", 0, 100, 15, 1],
+      ["min", 0, 49152, 4096, 256],
+      ["hot", 40, 100, 70, 1],
     ];
-    for (const [id, label, min, max, val, unit, step] of settings) {
+    for (const [id, min, max, v, step] of settings) {
       $("limits").insertAdjacentHTML(
         "beforeend",
-        '<div><div class="spread"><label for="' +
+        '<div><div class="spread"><label id="' +
           id +
-          '">' +
-          label +
-          '</label><b id="' +
+          'Label" for="' +
+          id +
+          '"></label><b id="' +
           id +
           'Out"></b></div><input type="range" id="' +
           id +
@@ -410,18 +534,22 @@
           '" max="' +
           max +
           '" value="' +
-          val +
+          v +
           '" step="' +
           step +
           '"></div>',
       );
-      $(id).oninput = decide;
+      $(id).oninput = () => {
+        if (id === "hot") clearReport();
+        decide();
+      };
     }
     $("reset").onclick = () => {
-      settings.forEach(([id, , , , v]) => ($(id).value = v));
+      settings.forEach(([id, , , v]) => ($(id).value = v));
+      clearReport();
       decide();
     };
-    const names = ["VRAM", "GPU sıcaklığı", "CPU", "RAM"];
+    const names = ["VRAM", "GPU °C", "CPU", "RAM"];
     names.forEach((n, i) =>
       $("metrics").insertAdjacentHTML(
         "beforeend",
@@ -446,9 +574,10 @@
     }
     const card = () =>
       data?.cards.find((c) => c.index === Number($("gpu").value));
+
     function decide() {
-      const [a, b, c] = settings.map(([id, , , , , unit]) => {
-        put(id + "Out", $(id).value + unit);
+      const [a, b, c] = settings.map(([id], i) => {
+        put(id + "Out", $(id).value + ["%", " MiB", " °C"][i]);
         return +$(id).value;
       });
       const g = card();
@@ -463,34 +592,160 @@
           " --max-temp " +
           c,
       );
-      let why = [],
-        state = "unknown";
+      const why = [];
+      let state = "unknown";
       if (
         !lost &&
         g &&
         [g.load, g.free, g.total, g.temp].every(valid) &&
         Array.isArray(data.blocked)
       ) {
-        if (g.load > a) why.push("GPU yükü yüksek");
-        if (g.free < b) why.push("Boş VRAM yetersiz");
-        if (g.temp >= c) why.push("Sıcaklık sınırına ulaşıldı");
-        if (data.blocked.length)
-          why.push("Açık uygulama: " + data.blocked.join(", "));
+        if (g.load > a) why.push("GPU > " + a + "%");
+        if (g.free < b) why.push("VRAM < " + b + " MiB");
+        if (g.temp >= c) why.push("GPU ≥ " + c + " °C");
+        why.push(...data.blocked);
         state = why.length ? "busy" : "ready";
       }
       $("badge").className = state;
-      put(
-        "badge",
-        { ready: "Uygun", busy: "Bekle", unknown: "Belirsiz" }[state],
-      );
+      put("badge", t(state === "unknown" ? 8 : state === "busy" ? 15 : 14));
       put(
         "summary",
-        state === "unknown"
-          ? "GPU veya işlem verisi eksik. Yeni iş için uygunluk doğrulanamadı."
-          : why.join(" · ") ||
-              "Bu ölçümde tüm eşikler sağlandı. Komut satırı varsayılan olarak üç ölçüm bekler.",
+        why.join(" · ") ||
+          (state === "ready"
+            ? "GPU ≤ " + a + "% · VRAM ≥ " + b + " MiB · GPU < " + c + " °C"
+            : "—"),
+      );
+      if (data && !lost) {
+        let entry = { gpu: g?.index ?? null, state, why, demo: data.demo };
+        const key = JSON.stringify(entry);
+        if (events[0]?.key !== key) {
+          events.unshift({ ...entry, key, time: new Date().toISOString() });
+          events.length = Math.min(events.length, 300);
+          displayEvents();
+        }
+      }
+    }
+    function listing(id, items) {
+      $(id).replaceChildren();
+      if (!items.length) put(id, t(8));
+      for (const [k, v] of items) {
+        const row = document.createElement("div");
+        row.className = "item";
+        for (const [tag, value] of [
+          ["span", k],
+          ["b", v],
+        ]) {
+          const node = document.createElement(tag);
+          node.textContent = value;
+          row.append(node);
+        }
+        $(id).append(row);
+      }
+    }
+    function displayEvents() {
+      listing(
+        "events",
+        events.map((e) => [
+          new Date(e.time).toLocaleTimeString(lang),
+          "GPU " +
+            (e.gpu ?? "—") +
+            " · " +
+            t({ busy: 15, ready: 14, unknown: 8 }[e.state]) +
+            " " +
+            e.why.join(" · "),
+        ]),
       );
     }
+    $("eventexport").onclick = () => {
+      if (data)
+        download(
+          "events.json",
+          JSON.stringify(
+            events.map(({ key, ...entry }) => entry),
+            null,
+            2,
+          ),
+          "application/json",
+        );
+    };
+    function clearReport() {
+      report = null;
+      requestId++;
+      $("result").hidden = true;
+    }
+    $("close").onclick = clearReport;
+    function showReport() {
+      if (!report) return;
+      const r = report;
+      $("result").hidden = false;
+      $("result").className = "card " + r.status;
+      put(
+        "verdict",
+        (r.demo ? "DEMO · " : "") +
+          t({ ok: 6, warning: 7, unknown: 8 }[r.status]),
+      );
+      put(
+        "checked",
+        "GPU " +
+          r.gpu +
+          " · " +
+          new Date(r.timestamp * 1000).toLocaleString(lang),
+      );
+      $("details").replaceChildren();
+      for (const [key, label, value] of [
+        [
+          "temp",
+          "GPU · " + t(9),
+          fmt(r.temp, " °C") + " / " + fmt(r.threshold, " °C"),
+        ],
+        [
+          "memory",
+          "VRAM · " + t(9),
+          fmt(r.memory, " °C") +
+            (r.memory_limit ? " / " + fmt(r.memory_limit, " °C") : ""),
+        ],
+        ["power", t(10), fmt(r.power, " W", 1)],
+        ["fan", t(11), fmt(r.fan, "%")],
+        ["throttle", t(23), r.throttle == null ? "—" : r.throttle ? t(7) : "✓"],
+        ["ecc", "ECC · UE", fmt(r.ecc)],
+      ]) {
+        const box = document.createElement("div"),
+          keyLabel = document.createElement("label"),
+          val = document.createElement("b");
+        box.dataset.flag = r.warnings.includes(key);
+        keyLabel.textContent = label;
+        val.textContent = value;
+        box.append(keyLabel, val);
+        $("details").append(box);
+      }
+    }
+    $("health").onclick = async () => {
+      if (checking || lost || !data) return;
+      clearReport();
+      const id = requestId;
+      checking = true;
+      $("health").disabled = true;
+      put("health", "…");
+      const gpu = card()?.index ?? 0;
+      try {
+        const res = await fetch("/health/" + gpu + "/" + $("hot").value, {
+          headers: { "X-Sentinel": token },
+          signal: AbortSignal.timeout(15000),
+        });
+        if (!res.ok) throw Error();
+        const payload = await res.json();
+        if (id === requestId && !lost) {
+          report = payload;
+          showReport();
+        }
+      } catch (e) {
+        if (id === requestId) put("alert", t(8));
+      } finally {
+        checking = false;
+        $("health").disabled = lost;
+        put("health", t(5));
+      }
+    };
     function chart() {
       const el = $("chart"),
         w = el.clientWidth,
@@ -514,11 +769,11 @@
       }
       let arr = historyRows.slice(-60),
         values = arr.map((x) => x.load).filter(valid);
-      put("range", arr.length + " / 60 örnek");
-      put("peak", values.length ? "Tepe " + fmt(Math.max(...values), "%") : "");
+      put("range", arr.length + " / 60");
+      put("peak", values.length ? "↑ " + fmt(Math.max(...values), "%") : "");
       if (!values.length) {
         ctx.textAlign = "center";
-        ctx.fillText("GPU ölçümü yok", w / 2, h / 2 - 9);
+        ctx.fillText(t(8), w / 2, h / 2 - 9);
         return;
       }
       const grad = ctx.createLinearGradient(0, 0, 0, h);
@@ -567,35 +822,46 @@
           chart();
         }),
     );
+
     function inventory() {
+      const names = {
+        İşlemci: "CPU",
+        Anakart: t(18),
+        Depolama: t(19),
+        "İşletim sistemi": t(20),
+        "Ekran kartı": "GPU",
+        Bellek: "RAM",
+        "Toplam RAM": "RAM ∑",
+      };
       rows = [
-        ...(data?.cards || []).map((g) => [
+        ...data.cards.map((g) => [
           "GPU " + g.index,
           g.name + " · " + fmt(g.total, " MiB"),
         ]),
-        ...(data?.inventory || []),
+        ...(data.inventory || []).map(([k, v]) => [names[k] || k, v]),
       ];
-      $("parts").replaceChildren();
+      listing("parts", rows);
       $("export").disabled = !rows.length;
-      if (!rows.length)
-        put(
-          "parts",
-          data?.inventory ? "Bileşen bulunamadı" : "Donanım okunuyor…",
-        );
-      for (let [k, v] of rows) {
-        let div = document.createElement("div");
-        div.className = "item";
-        for (let [tag, t] of [
-          ["span", k],
-          ["b", v],
-        ]) {
-          let n = document.createElement(tag);
-          n.textContent = t || "—";
-          div.append(n);
-        }
-        $("parts").append(div);
-      }
     }
+    function localize() {
+      lang = $("language").value;
+      document.documentElement.lang = lang;
+      document.documentElement.dir = ["fa", "ar", "he", "ur"].includes(lang)
+        ? "rtl"
+        : "ltr";
+      document
+        .querySelectorAll("[data-t]")
+        .forEach((e) => (e.textContent = t(+e.dataset.t)));
+      $("language").setAttribute("aria-label", t(24));
+      put("maxLabel", "GPU · " + t(12) + " ≤");
+      put("minLabel", "VRAM · " + t(13) + " ≥");
+      put("hotLabel", "GPU · " + t(9) + " <");
+      displayEvents();
+      showReport();
+      if (data) render();
+      else decide();
+    }
+    $("language").onchange = localize;
     function appendRow(data, g, ram) {
       historyRows.push({
         time: new Date(data.timestamp * 1000).toISOString(),
@@ -610,13 +876,21 @@
       });
     }
     function render() {
+      put("mode", lost ? t(25) : data.demo ? "DEMO" : "● " + t(2));
+      $("mode").className = data.demo ? "demo" : "";
+      put("clock", new Date(data.timestamp * 1000).toLocaleTimeString(lang));
+      put(
+        "alert",
+        lost ? t(25) : !data.cards.length ? "nvidia-smi · " + t(8) : "",
+      );
+      $("health").disabled = lost || checking;
       let g = card(),
         mem = data.ram,
         used = valid(g?.free) && valid(g?.total) ? g.total - g.free : null;
-      put("title", g?.name || "NVIDIA verisi yok");
+      put("title", g?.name || "NVIDIA · " + t(8));
       put(
         "driver",
-        g ? "GPU " + g.index + "  /  Sürücü " + g.driver : "GRAFİK İŞLEMCİSİ",
+        g ? "GPU " + g.index + " / " + t(21) + " " + g.driver : "GPU",
       );
       put("load", fmt(g?.load, "%"));
       put("free", fmt(g?.free, " MiB"));
@@ -626,18 +900,16 @@
         0,
         valid(used) ? fmt(used / 1024, " GiB", 1) : "—",
         valid(used) ? (100 * used) / g.total : 0,
-        valid(g?.total) ? fmt(g.total / 1024, " GiB toplam", 1) : "Sensör yok",
+        valid(g?.total) ? fmt(g.total / 1024, " GiB", 1) : t(8),
       );
-      metric(1, fmt(g?.temp, " °C"), g?.temp, "Çekirdek");
-      metric(2, fmt(data.cpu, "%"), data.cpu, "İşlemci yükü");
+      metric(1, fmt(g?.temp, " °C"), g?.temp, t(9));
+      metric(2, fmt(data.cpu, "%"), data.cpu, t(12));
       const ram = mem ? 100 * (1 - mem[1] / mem[0]) : null;
       metric(
         3,
         fmt(ram, "%"),
         ram,
-        mem
-          ? fmt(mem[0] - mem[1], " / ", 1) + fmt(mem[0], " GiB", 1)
-          : "Veri yok",
+        mem ? fmt(mem[0] - mem[1], " / ", 1) + fmt(mem[0], " GiB", 1) : t(8),
       );
       if (last !== data.seq) {
         appendRow(data, g, ram);
@@ -650,6 +922,7 @@
       inventory();
     }
     $("gpu").onchange = () => {
+      clearReport();
       last = -1;
       historyRows = [];
       render();
@@ -691,6 +964,7 @@
         const select = $("gpu"),
           ids = data.cards.map((g) => g.index).join(",");
         if (select.dataset.ids !== ids) {
+          clearReport();
           let old = select.value;
           select.replaceChildren(
             ...data.cards.map((g) => new Option("GPU " + g.index, g.index)),
@@ -711,29 +985,20 @@
             );
           }
         }
-        put("mode", data.demo ? "DEMO · Örnek veri" : "● Yerel izleme");
-        $("mode").className = data.demo ? "demo" : "";
-        put(
-          "clock",
-          new Date(data.timestamp * 1000).toLocaleTimeString("tr-TR"),
-        );
-        put(
-          "alert",
-          !data.cards.length
-            ? "NVIDIA ölçümü alınamadı. nvidia-smi erişimini kontrol edin. CPU, RAM ve donanım görünümü bağımsız çalışır."
-            : "",
-        );
+
         render();
       } catch (e) {
         lost = true;
-        put("mode", "Veri kesildi");
-        put("alert", "Bağlantı kesildi. Gösterilen değerler güncel değil.");
+        clearReport();
+        $("health").disabled = true;
+        put("mode", t(25));
+        put("alert", t(25));
         decide();
       } finally {
         setTimeout(poll, 2000);
       }
     }
-    decide();
+    localize();
     poll();
   </script>
 </html>

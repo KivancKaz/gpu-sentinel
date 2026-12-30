@@ -1,8 +1,49 @@
-# GPU Sentinel 0.2.0
+# GPU Sentinel 0.3.0
 
 A local gate for NVIDIA jobs on Windows and Linux. Python 3.10+ and
 nvidia-smi on PATH are required. Process checks use tasklist or ps.
 No third-party runtime dependencies. The optional dashboard listens on loopback only.
+## 0.3 • Sağlık kontrolü ve otomasyon
+
+**START.cmd** ile yerel paneli açın. **GPU sağlığını kontrol et** düğmesi seçili kartta yeni bir okuma yapar. DEMO.cmd sadece örnek veri kullanır. Sağ üstten 50 dil arasında geçiş yapılır. Değişiklik yalnızca açık sekmeye uygulanır.
+
+- GPU sıcaklığı, rapor eşiği, fan, güç, desteklenen VRAM sıcaklığı, ısıl kısıtlama ve sürücünün bildirdiği geçici düzeltilemeyen ECC hata sayısı gösterilir. Çizgi eksik veridir. Uyarılar seçtiğiniz sıcaklık sınırı veya daha düşük bir sürücü sınırı, VRAM sınırı, etkin ısıl kısıtlama ya da ECC hatası için verilir. Sonuç tek bir ölçümdür. Kartın kalan ömrünü, garantisini veya arızasız olduğunu göstermez. Hotspot ölçümü yoktur.
+- Olaylar sekmesi son 300 önizleme değişikliğini bellekte tutar ve JSON olarak indirir. Dış otomasyonların gerçekten durduğu anlamına gelmez. Panel eşikleri önizlemedir.
+- CLI ile anlık ölçüm için aşağıdaki komutu çalıştırın. Çıkış kodları normal 0, uyarı 1, veri yok 2.
+
+      python -m gpu_sentinel health --gpu 0 --max-temp 70
+
+### Yeni işleri otomatik bekletme
+
+settings.example.json dosyasını settings.json adına kopyalayıp düzenleyin. Bu dosya ile aşağıdaki örnek, GPU yükü en fazla %10, boş VRAM en az 4096 MiB ve sıcaklık 70 °C altında iken engelli işlem görülmeden 180 saniye geçmesini bekler. Ardından yalnızca örnek mesaj yazdırır.
+
+    python -m gpu_sentinel run --config settings.json --timeout 900 -- python -c "print('ready')"
+
+Her bağımsız işi bu şekilde başlatın. Yük, sıcaklık veya uygulama engeli sayacı sıfırlar. Ölçüm hatasında run işi başlatmadan çıkar. Ayar dosyası olmadan run ve wait eski üç örnek davranışını korur. --grace 300 ile beş dakika seçebilirsiniz. allow listesi sadece süreç adı engelini kaldırır, kaynak kontrollerini kaldırmaz. ComfyUI bir python.exe süreci olarak çalışıyorsa adı tek başına yeterli olmayabilir.
+
+### Yerel bekleme sinyali
+
+Aşağıdaki komutu ayrı bir terminalde çalıştırın. Her kart için ayrı dosya ve tek izleyici kullanın. Sinyal dosyasını güvenilir bir yerel klasörde tutun.
+
+    python -m gpu_sentinel watch --config settings.json --signal queue.sentinel.json
+
+Kuyruğunuz bir sonraki kısa işe geçmeden önce izin durumunu okusun. Sekiz saniye veya daha eski, eksik, hatalı ya da farklı karta ait sinyal izin vermez. Ctrl+C izleyiciyi durdurur. Anlık değişiklikler örnekler arasında kaçabilir. Tek kuyruk önerilir.
+
+    from gpu_sentinel.scheduler import permitted
+    import time
+
+    def dispatch(jobs):
+        for job in jobs:
+            while not permitted("queue.sentinel.json", gpu=0):
+                time.sleep(2)
+            job()
+
+Sistem görevlerine otomatik bağlanmaz. Devam eden süreçleri öldürmez, duraklatmaz veya güç ayarlarını değiştirmez. Uzun işleri kare veya bölüm bazında bölün. İzin kontrolü ile işin başlaması arasında GPU durumu değişebilir.
+
+### English quick start
+
+Run python -m gpu_sentinel dashboard and select English at the top. Health reports show available sensor readings, not a hardware diagnosis. Use --demo for synthetic data. For a cooperative queue, run the watch command above and check permitted before every short job. Missing or stale signals block new jobs. This does not suspend a running process. GUI thresholds are previews. CLI settings are loaded explicitly with --config.
+
 
 ## Türkçe panel
 
@@ -46,7 +87,7 @@ Default policy for GPU 0 requires load ≤15%, free VRAM ≥4096 MiB and
 temperature <70°C. Tune with --max-load, --min-free and --max-temp.
 Use --interval and --timeout in seconds and --samples for the streak.
 Default blocked process names are cs2, gta5, gta5_enhanced,
-valorant-win64-shipping, fortniteclient-win64-shipping, blender and ffmpeg.
+valorant-win64-shipping, fortniteclient-win64-shipping, blender, ffmpeg and comfyui.
 Repeat --block to add names. Matching ignores case and .exe.
 Linux process names can be truncated, so long names also match a 15-character prefix.
 

@@ -60,8 +60,8 @@ def windows_inventory(data):
     def values(key, *fields):
         return [clean(*(row.get(f) for f in fields)) for row in data.get(key) or []]
 
-    rows = [("İşlemci", clean(c.get("Name"), '·', c.get("NumberOfCores"), "çekirdek",
-                              c.get("NumberOfLogicalProcessors"), "iş parçacığı"))
+    rows = [("İşlemci", clean(c.get("Name"), '·', c.get("NumberOfCores"), "C",
+                              c.get("NumberOfLogicalProcessors"), "T"))
             for c in data.get('cpu') or []]
     for label, key, fields in [
             ('Anakart', 'board', ['Manufacturer', 'Product']),
@@ -82,7 +82,7 @@ def linux_inventory():
     cpu = next((l.split(':', 1)[1].strip() for l in read('/proc/cpuinfo').splitlines()
                 if l.startswith('model name') and ':' in l), platform.machine())
     dmi = '/sys/class/dmi/id/'
-    rows = [('İşlemci', clean(cpu, '·', os.cpu_count(), 'mantıksal')),
+    rows = [('İşlemci', clean(cpu, '·', os.cpu_count(), 'T')),
             ('Anakart', clean(read(dmi+'board_vendor'), read(dmi+'board_name'))),
             ('BIOS', read(dmi+'bios_version')),
             ('İşletim sistemi', clean(platform.system(), platform.release()))]

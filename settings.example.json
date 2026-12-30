@@ -1,0 +1,9 @@
+{
+  "gpu": 0,
+  "max_load": 10,
+  "min_free": 4096,
+  "max_temp": 70,
+  "grace_seconds": 180,
+  "block": ["ComfyUI.exe"],
+  "allow": []
+}

@@ -8,7 +8,7 @@ import time
 from dataclasses import dataclass
 
 DEFAULT_BLOCK = ("cs2", "gta5", "gta5_enhanced", "valorant-win64-shipping",
-                 "fortniteclient-win64-shipping", "blender", "ffmpeg")
+                 "fortniteclient-win64-shipping", "blender", "ffmpeg", "comfyui")
 
 
 @dataclass(frozen=True)
@@ -86,11 +86,14 @@ def check(policy=Policy()):
 
 
 def wait_ready(policy=Policy(), *, samples=3, interval=5, timeout=600,
-               report=None):
+               report=None, grace=0):
     """Require consecutive good readings. Return False on deadline or error."""
     if (type(samples) is not int or samples < 1 or
             not all(math.isfinite(x) and x > 0 for x in (interval, timeout))):
         raise ValueError("Expected positive samples, interval and timeout")
+    if not math.isfinite(grace) or grace < 0:
+        raise ValueError("Invalid grace")
+    since = previous = None
     deadline = time.monotonic() + timeout
     streak = 0
     while time.monotonic() < deadline:
@@ -100,7 +103,17 @@ def wait_ready(policy=Policy(), *, samples=3, interval=5, timeout=600,
         if result["state"] == "unknown" or time.monotonic() >= deadline:
             return False
         streak = streak + 1 if result["state"] == "ready" else 0
-        if streak >= samples:
+        if grace:
+            now = time.monotonic()
+            if not streak:
+                since = None
+            elif since is None or now - previous > interval + 5:
+                since = now
+                streak = 1
+            previous = now
+            if since is not None and now-since >= grace and streak >= samples:
+                return True
+        elif streak >= samples:
             return True
         time.sleep(max(0, min(interval, deadline - time.monotonic())))
     return False

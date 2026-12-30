@@ -4,6 +4,8 @@ import json
 import math
 import os
 import secrets
+import re
+from .health import inspect_gpu
 import threading
 import time
 import webbrowser
@@ -46,7 +48,7 @@ def monitor(state, simulate):
 
 
 def identify(state, simulate):
-    state['inventory'] = ([('İşlemci', 'AMD Ryzen 7 9700X · 8 çekirdek'),
+    state['inventory'] = ([('İşlemci', 'AMD Ryzen 7 9700X · 8C'),
                            ('Anakart', 'ASUS PRIME B850M-K'),
                            ('Bellek', '2 × 16 GiB DDR5'),
                            ('Depolama', 'NVMe SSD · 1 TB'),
@@ -56,6 +58,10 @@ def identify(state, simulate):
 def server(state):
     token = secrets.token_urlsafe(28)
     html = Path(__file__).with_name('panel.html').read_bytes()
+
+    languages = Path(__file__).with_name('languages.txt').read_text(encoding='utf8')
+    html = html.replace(b'"__LOCALES__"', json.dumps(languages).encode())
+    lock = threading.Lock()
 
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, *args):
@@ -68,6 +74,19 @@ def server(state):
                 body, mime = html, 'text/html'
             elif self.path == '/data' and self.headers.get('X-Sentinel') == token:
                 body, mime = json.dumps(state.copy(), allow_nan=False).encode(), 'application/json'
+            elif (self.headers.get('X-Sentinel') == token and
+                  (m := re.fullmatch(r'/health/([0-9]{1,4})/([0-9]{1,3})', self.path))):
+                index, threshold = map(int, m.groups())
+                sample = state.get('sample')
+                if not sample or not 1 <= threshold <= 100:
+                    return self.send_error(400)
+                if not lock.acquire(False):
+                    return self.send_error(429)
+                try:
+                    record = inspect_gpu(index, threshold, sample)
+                    body, mime = json.dumps(record, allow_nan=False).encode(), 'application/json'
+                finally:
+                    lock.release()
             else:
                 return self.send_error(404)
             self.send_response(200)

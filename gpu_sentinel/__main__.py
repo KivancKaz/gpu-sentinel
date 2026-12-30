@@ -2,7 +2,9 @@ import argparse
 import json
 import subprocess
 import sys
-from . import DEFAULT_BLOCK, Policy, check, wait_ready
+from . import Policy, check, wait_ready
+from .scheduler import settings, watch
+from .health import inspect_gpu
 
 
 def main(argv=None):
@@ -15,18 +17,40 @@ def main(argv=None):
         split = args.index("--")
         command, args = args[split + 1:], args[:split]
     parser = argparse.ArgumentParser(prog="gpu-sentinel")
-    parser.add_argument("action", choices=["status", "wait", "run", "dashboard"])
+    parser.add_argument("action", choices=["status", "wait", "run", "dashboard", "health", "watch"])
     for name, default in [("gpu", 0), ("max-load", 15), ("min-free", 4096),
                           ("max-temp", 70), ("samples", 3), ("interval", 5),
                           ("timeout", 600)]:
-        parser.add_argument("--" + name, type=int, default=default)
+        parser.add_argument("--" + name, type=int, default=None if name in ("gpu","max-load","min-free","max-temp") else default)
     parser.add_argument("--block", action="append", default=[])
+    parser.add_argument("--config")
+    parser.add_argument("--signal")
+    parser.add_argument("--grace", type=int)
     config = parser.parse_args(args)
     if bool(command) != (config.action == "run"):
         parser.error("Only run requires -- COMMAND [ARGS...]")
     try:
-        policy = Policy(config.gpu, config.max_load, config.min_free,
-                        config.max_temp, DEFAULT_BLOCK + tuple(config.block))
+        base, grace = settings(config.config)
+        if config.grace is not None:
+            grace = config.grace
+        elif not config.config and config.action != "watch":
+            grace = 0
+        if not 0 <= grace <= 86400:
+            parser.error("Invalid grace")
+        values = {key: getattr(config, key) if getattr(config, key) is not None
+                  else getattr(base, key) for key in ("gpu","max_load","min_free","max_temp")}
+        policy = Policy(**values, block=base.block + tuple(config.block))
+        if config.action == "watch":
+            if not config.signal:
+                parser.error("watch needs a dedicated --signal file")
+            try:
+                watch(policy, grace, config.signal)
+            except KeyboardInterrupt:
+                return 0
+        if config.action == "health":
+            result = inspect_gpu(policy.gpu, policy.max_temp)
+            print(json.dumps(result))
+            return {"ok": 0, "warning": 1, "unknown": 2}[result["status"]]
         if config.action == "status":
             result = check(policy)
             print(json.dumps(result))
@@ -34,7 +58,7 @@ def main(argv=None):
         def report(result):
             print(json.dumps(result), file=sys.stderr, flush=True)
         if not wait_ready(policy, samples=config.samples, interval=config.interval,
-                          timeout=config.timeout, report=report):
+                          timeout=config.timeout, report=report, grace=grace):
             return 2
         return subprocess.run(command).returncode if command else 0
     except (OSError, ValueError) as error:
