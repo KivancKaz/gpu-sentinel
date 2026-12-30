@@ -1,22 +1,32 @@
-# QueueGlide
+# GPULook
 
-Let a render wait until you finish playing. QueueGlide checks NVIDIA load, free VRAM, temperature and running apps before it starts your next command. It runs locally on Windows and Linux.
+Let a render wait until you finish playing. GPULook checks NVIDIA load, free VRAM, temperature and running apps before it starts your next command. It runs locally on Windows and Linux.
 
-**[Download the source ZIP](https://github.com/KivancKaz/gpu-sentinel/archive/refs/heads/main.zip)** · [Türkçe rehber](docs/TR.md) · [MIT license](LICENSE)
+**[Download the source ZIP](https://github.com/KivancKaz/gpulook/archive/refs/heads/main.zip)** · [Türkçe rehber](docs/TR.md) · [MIT license](LICENSE)
 
-![QueueGlide dashboard showing simulated GPU usage and a health report with five available readings](docs/dashboard.png)
+![GPULook dashboard showing simulated GPU usage and a health report with five available readings](docs/dashboard.png)
 
 *Demo data. The health check reads available sensors without running a stress test. It cannot estimate remaining GPU life.*
 
+## Would shorter render batches have helped?
+
+Open **Thresholds → Idle window lab**. Set the duration of one job and the grace period. Change the three sliders to replay up to 900 readings from the current card in this tab. The panel compares whole jobs with jobs that can save progress exactly halfway.
+
+For example, two separate 35-second windows with five seconds of grace each leave two 30-second slots. A 60-second job fits zero times. Two resumable 30-second chunks fit once together. A lone sample adds no time. Missing values, failed thresholds, reversed clocks and gaps over eight seconds break a window. The calculation only counts time between passing samples.
+
+This experiment assumes zero checkpoint overhead and no change to the GPU load from the hypothetical work. It excludes process and night rules, never starts or splits a real task, and does not predict future availability. The new panel uses Turkish or English, with English fallback.
+
+[Explore three design experiments](docs/EXPERIMENTS.md)
+
 ## Replay GPU availability in TokenSpare
 
-QueueGlide was previously called GPU Sentinel. Existing `gpu-sentinel` commands, Python imports and signal files still work. Installing the current package also provides the `queueglide` command.
+GPULook was previously called GPU Sentinel and QueueGlide. Update TokenSpare to read the new `gpulook.v1` export. Older `queueglide.v1` files remain readable there. Existing `gpu-sentinel` commands, Python imports and signal files still work. Installing the current package also provides the `gpulook` command.
 
 Run this before loading a local model, while using the computer normally. It samples one GPU for about five minutes and creates a new file in the current directory. Choose an unused filename.
 
     python -m gpu_sentinel profile --gpu 0 --samples 60 --interval 5 --grace 30 --output availability.json
 
-Open [TokenSpare](https://github.com/KivancKaz/tokenspare), load your usage data and choose **LocalLens → QueueGlide replay → Import profile**. You can also use **Try example** without an NVIDIA GPU.
+Open [TokenSpare](https://github.com/KivancKaz/tokenspare), load your usage data and choose **LocalLens → GPULook replay → Import profile**. You can also use **Try example** without an NVIDIA GPU.
 
 The profiler runs the local checks without launching jobs or sending notifications. Each sample is classified as unknown, blocked, waiting through the grace period or eligible. A gap over ten seconds restarts the grace period. Eligible readings are grouped by free MiB rounded down to multiples of 256. The saved file contains counts only, without sample order, timestamps, hardware identifiers or process names. Aggregate availability can still reveal usage patterns. Keep the file local.
 
@@ -114,7 +124,7 @@ From the extracted directory, use python (or py -3 on Windows).
     python -m gpu_sentinel run -- python -c "print('Ready')"
     python -m unittest -v
 
-Optional installation with pip install . adds the gpu-sentinel command.
+Optional installation with pip install . adds gpulook and the legacy gpu-sentinel and queueglide aliases.
 Status returns 0 for ready, 1 for busy and 2 for unknown. Wait and run
 require three consecutive ready samples five seconds apart by default.
 Busy resets the count. Unknown aborts immediately. Deadline is 600 seconds

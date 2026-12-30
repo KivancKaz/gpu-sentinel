@@ -79,6 +79,7 @@ function paint(ctx, rows, key, x, y, bottom, mini = false) {
   trace(ctx, points, themeColor(series[key][2]), bottom, mini);
 }
 function chart() {
+  updateLab();
   const surface = canvasContext(graph);
   if (!surface) return;
   const { w, h, ctx } = surface;
@@ -249,3 +250,53 @@ graph.onkeydown = (e) => {
       : (stamps.find((x) => x > (cursor ?? 0)) ?? stamps.at(-1));
   chart();
 };
+
+// Replay only the three visible thresholds. Do not infer time beyond a sample.
+function windowReplay(samples, limits, seconds, grace) {
+  const runs = [];
+  let start = null, end = null;
+  function finish() {
+    if (start !== null) {
+      const available = (end - start) / 1000 - grace;
+      if (available > 0) runs.push(available);
+    }
+    start = end = null;
+  }
+  for (const row of samples) {
+    const at = Date.parse(row.time);
+    if (![at, row.load, row.free_mib, row.temp_c].every(Number.isFinite) ||
+        row.load > limits.max_load || row.free_mib < limits.min_free ||
+        row.temp_c >= limits.max_temp) {
+      finish();
+      continue;
+    }
+    if (end !== null && (at <= end || at - end > 8000)) finish();
+    if (start === null) start = at;
+    end = at;
+  }
+  finish();
+  const slots = size => runs.reduce((n, time) => n + Math.floor(time / size), 0);
+  return {
+    windows: runs.length,
+    longest: Math.floor(Math.max(0, ...runs)),
+    whole: slots(seconds),
+    split: Math.floor(slots(seconds / 2) / 2),
+  };
+}
+
+function updateLab() {
+  const tr = lang === "tr";
+  const duration = +$("labDuration").value;
+  const r = windowReplay(historyRows, profile(), duration, +$("labDelay").value);
+  put("labTitle", tr ? "Boşluk deneyi" : "Idle window lab");
+  put("labCount", historyRows.length + (tr ? " ölçüm" : " samples"));
+  put("durationLabel", tr ? "İş (sn)" : "Job (s)");
+  put("delayLabel", tr ? "Bekleme (sn)" : "Grace (s)");
+  put("labStats", tr ? r.windows + " uygun aralık · en uzun " + r.longest + " sn"
+    : r.windows + " usable windows · longest " + r.longest + " s");
+  put("labCompare", tr ? "Tek parça: " + r.whole + " iş · İki yarım: " + r.split + " iş"
+    : "Whole: " + r.whole + " jobs · Two halves: " + r.split + " jobs");
+  put("labNote", tr ? "Geçmiş üç sensör eşiğine göre incelenir. İki yarım farklı aralıklarda çalışabilir. Ek yük, süreç kuralları ve gece modu hariç. İş başlatılmaz."
+    : "Past samples using the three sliders. Halves can run in separate windows. Ignores overhead, app rules and night mode. No jobs are launched.");
+}
+$("labDuration").onchange = $("labDelay").onchange = updateLab;

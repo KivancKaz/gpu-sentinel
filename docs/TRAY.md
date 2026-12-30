@@ -1,4 +1,4 @@
-# QueueGlide mini panel
+# GPULook mini panel
 
 Windows ve Linux masaüstlerinde isteğe bağlı Qt bileşeni için proje kökünde çalıştırın.
 
@@ -15,7 +15,7 @@ Windows ve Linux masaüstlerinde isteğe bağlı Qt bileşeni için proje kökü
 | Sarı | Kesintisiz bekleme süresi doluyor |
 | Yeşil | Yerel ölçümler uygun |
 
-Tepsi destekleniyorsa --hidden pencereyi göstermeden başlatır. Simgeyi tıklayarak veya menüden QueueGlide seçerek paneli açın. Pencereyi kapatınca tepsi çalışmaya devam eder. Tam çıkış için simge menüsünden × QueueGlide seçin. Tepsi desteği olmayan masaüstünde pencere açık başlar ve pencereyi kapatmak uygulamayı sonlandırır.
+Tepsi destekleniyorsa --hidden pencereyi göstermeden başlatır. Simgeyi tıklayarak veya menüden GPULook seçerek paneli açın. Pencereyi kapatınca tepsi çalışmaya devam eder. Tam çıkış için simge menüsünden × GPULook seçin. Tepsi desteği olmayan masaüstünde pencere açık başlar ve pencereyi kapatmak uygulamayı sonlandırır.
 
 ## English
 

@@ -79,7 +79,7 @@ class AdmissionTests(unittest.TestCase):
         with self.assertRaises(SystemExit) as exit_code, redirect_stdout(io.StringIO()) as output:
             main(["--version"])
         self.assertEqual(exit_code.exception.code, 0)
-        self.assertEqual(output.getvalue().strip(), "QueueGlide " + __version__)
+        self.assertEqual(output.getvalue().strip(), "GPULook " + __version__)
         self.assertIn(f'version = "{__version__}"', Path("pyproject.toml").read_text(encoding="utf-8"))
         self.assertIn(f'<small>v{__version__}</small>', Path("gpu_sentinel/panel.html").read_text(encoding="utf-8"))
 

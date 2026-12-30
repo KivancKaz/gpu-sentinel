@@ -27,8 +27,8 @@ def main(argv=None):
     if "--" in args:
         split = args.index("--")
         command, args = args[split + 1 :], args[:split]
-    parser = argparse.ArgumentParser(prog="queueglide")
-    parser.add_argument("--version", action="version", version=f"QueueGlide {__version__}")
+    parser = argparse.ArgumentParser(prog="gpulook")
+    parser.add_argument("--version", action="version", version=f"GPULook {__version__}")
     parser.add_argument(
         "action",
         choices=["profile", "status", "wait", "run", "dashboard", "health", "watch", "tray", "doctor"],

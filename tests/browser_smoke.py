@@ -79,6 +79,21 @@ def inspect(page, demo):
             page.select_option("#language", "tr")
             page.click("#close")
             page.get_by_role("button", name="Eşikler", exact=True).click()
+            assert page.inner_text("#labTitle") == "Boşluk deneyi"
+            page.select_option("#labDuration", "10")
+            page.select_option("#labDelay", "0")
+            assert page.evaluate("""() => {
+                const row = t => ({time:new Date(t*1000).toISOString(),load:15,free_mib:4096,temp_c:69});
+                const limits = {max_load:15,min_free:4096,max_temp:70};
+                const run = (rows, grace=0) => windowReplay(rows, limits, 10, grace);
+                const two = [row(0),row(5),row(14),row(19)];
+                const a = run(two);
+                if (a.whole || a.split !== 1 || a.windows !== 2 || a.longest !== 5) return false;
+                if (run(two,1).split !== 0 || run([row(0),row(5),row(10)]).whole !== 1) return false;
+                return [{free_mib:4095},{temp_c:70},{load:16},{temp_c:null}].every(
+                    bad => run([row(0),{...row(5),...bad},row(10)]).windows === 0
+                );
+            }""")
             page.locator("#hot").fill("40")
             page.get_by_role("button", name="Genel bakış", exact=True).click()
             page.click("#health")

@@ -18,7 +18,7 @@ class ProfileTests(unittest.TestCase):
              patch("gpu_sentinel.profile.time.sleep"), \
              patch("gpu_sentinel.profile.time.monotonic", side_effect=range(7)):
             result = profile(Policy(), 7, 1, 1)
-        self.assertEqual(result, dict(schema="queueglide.v1", samples=7, unknown=1,
+        self.assertEqual(result, dict(schema="gpulook.v1", samples=7, unknown=1,
                                       blocked=1, warming=3, bins=[(7936, 2)]))
 
     def test_unavailable(self):

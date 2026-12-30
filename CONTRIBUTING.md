@@ -1,4 +1,4 @@
-# Contributing to QueueGlide
+# Contributing to GPULook
 
 Start with a reproducible case. New sensor parsers should include fixtures for a valid reading, zero, an unavailable field and malformed input. Use synthetic data and fake receivers. Keep real hardware identifiers, private URLs and API keys out of fixtures and issues.
 
@@ -12,8 +12,8 @@ The queue smoke test uses a POSIX shim. Browser tests require Playwright and Chr
 
 To test redistribution, build a Python zipapp and wheel.
 
-    python tools/portable.py QueueGlide.pyz
+    python tools/portable.py GPULook.pyz
     python -m pip wheel --no-deps -w dist .
-    python tests/portable_smoke.py dist/gpu_sentinel_local-0.7.0-py3-none-any.whl QueueGlide.pyz
+    python tests/portable_smoke.py dist/gpu_sentinel_local-0.8.0-py3-none-any.whl GPULook.pyz
 
 Include the operating system family, version, steps to reproduce and expected behavior. You may add reviewed doctor output. Do not post unredacted sensor dumps, dashboard links or webhook settings.

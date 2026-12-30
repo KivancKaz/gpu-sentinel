@@ -29,6 +29,6 @@ def profile(policy, samples, interval, grace):
             # Round down to avoid overstating available memory.
             counts[reading["free_mib"] // 256 * 256] += 1
     return dict(
-        schema="queueglide.v1", samples=samples, unknown=unknown,
+        schema="gpulook.v1", samples=samples, unknown=unknown,
         blocked=blocked, warming=warming, bins=sorted(counts.items())
     )

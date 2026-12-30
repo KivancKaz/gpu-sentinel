@@ -74,7 +74,7 @@ def diagnose(gpu=None, config=None, directory="."):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(prog="gpu-sentinel doctor")
+    parser = argparse.ArgumentParser(prog="gpulook doctor")
     parser.add_argument("--gpu", type=int)
     parser.add_argument("--config")
     parser.add_argument("--directory", default=".", help="Directory for the signal write test")

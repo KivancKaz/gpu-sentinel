@@ -1,6 +1,12 @@
-# QueueGlide
+# GPULook
 
-GPU Sentinel artık QueueGlide adını taşıyor. Eski komutlar çalışmaya devam ediyor.
+GPU Sentinel artık GPULook adını taşıyor. Eski komutlar çalışmaya devam ediyor.
+
+## Boşluk deneyi
+
+**Eşikler → Boşluk deneyi** bölümünde iş süresini ve her aralıkta beklenecek süreyi seçin. Örneğin iki ayrı 35 saniyelik aralıktan beşer saniye bekleme çıkarıldığında 30’ar saniye kalır. Kesintisiz 60 saniyelik bir iş sığmaz. İlerlemeyi yarıda kaydedebilen bir iş iki parçada tamamlanabilir.
+
+Panel seçili kartın en fazla 900 ölçümünü kullanır. Eksik veri, sekiz saniyeyi aşan kayıt arası veya bir eşiğin ihlali aralığı keser. Kayıt maliyeti, işin yaratacağı ek yük, süreç kuralları ve gece modu hesaba katılmaz. Bu deney gerçek iş başlatmaz veya bölmez.
 
 ## TokenSpare ile kullanım
 
@@ -8,16 +14,16 @@ Yerel model yüklenmeden önce aşağıdaki komutla yaklaşık beş dakika ölç
 
     python -m gpu_sentinel profile --samples 60 --interval 5 --grace 30 --output availability.json
 
-[TokenSpare](https://github.com/KivancKaz/tokenspare) uygulamasında **LocalLens → QueueGlide replay → Import profile** bölümünden dosyayı seçin. Her istek her ölçümle ayrı ayrı karşılaştırılır. Sonuç, geçmişteki ölçümlere ve seçtiğiniz model ayarlarına dayanır. Ölçüm saati, işlem adı ve cihaz kimliği dosyaya yazılmaz.
+[TokenSpare](https://github.com/KivancKaz/tokenspare) uygulamasında **LocalLens → GPULook replay → Import profile** bölümünden dosyayı seçin. Her istek her ölçümle ayrı ayrı karşılaştırılır. Sonuç, geçmişteki ölçümlere ve seçtiğiniz model ayarlarına dayanır. Ölçüm saati, işlem adı ve cihaz kimliği dosyaya yazılmaz.
 
 ## Hızlı başlangıç
 
 Windows'ta ZIP'i açın. Örnek veriler için DEMO.cmd, canlı görünüm için START.cmd dosyasını çalıştırın. Taşınabilir sürümde Python 3.10+ ile dosyayı doğrudan açın. Aşağıdaki komutlar da kullanılabilir.
 
-    python QueueGlide.pyz
-    python QueueGlide.pyz dashboard --demo
+    python GPULook.pyz
+    python GPULook.pyz dashboard --demo
 
-![QueueGlide 0.7.0 Türkçe paneli, örnek veriler](dashboard-tr.png)
+![GPULook 0.8.0 Türkçe paneli, örnek veriler](dashboard-tr.png)
 
 Üstteki 🎨 menüsünden tema seçin. Orijinal yeşil tema ve altı yeni seçenek vardır. Açık temadaki altın rengi, beyaz arka planda okunabilirliği artırır. Seçim aynı panel oturumunda sayfa yenilenince korunur. Yeni oturumu belirli bir temayla başlatmak için `python -m gpu_sentinel dashboard --theme dark-blue` kullanabilirsiniz.
 

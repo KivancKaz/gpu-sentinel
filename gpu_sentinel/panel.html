@@ -4,7 +4,7 @@
     name="viewport"
     content="width=device-width,initial-scale=1"
   />
-  <title>QueueGlide</title>
+  <title>GPULook</title>
   <style>
     :root {
       color-scheme: dark;
@@ -777,16 +777,12 @@
   </style>
   <header>
     <div class="brand">
-      <svg
-        viewBox="0 0 34 38"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="3"
-        stroke-linejoin="round"
-      >
-        <path d="M17 2 32 8v10Q31 29 17 36 3 29 2 18V8Z" />
-        <path d="M6 18h6l4-8 4 15 3-7h5" /></svg
-      >QueueGlide <small>v0.7.0</small>
+      <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+        <rect x="5" y="5" width="30" height="30" rx="6"/>
+        <path d="M12 1v4m8-4v4m8-4v4M12 35v4m8-4v4m8-4v4M1 12h4m-4 8h4m-4 8h4M35 12h4m-4 8h4m-4 8h4"/>
+        <path d="M9 20Q20 5 31 20Q20 35 9 20Z"/>
+        <circle cx="20" cy="20" r="3.8" fill="currentColor"/>
+      </svg>GPULook <small>v0.8.0</small>
     </div>
     <div class="row">
       <select id="theme" aria-label="Theme"></select>
@@ -885,6 +881,20 @@
       <h1 data-t="4"></h1>
       <p data-t="16"></p>
       <div class="card limits" id="limits"></div>
+      <div class="card limits" id="lab">
+        <div class="spread"><b id="labTitle"></b><small id="labCount"></small></div>
+        <div class="row">
+          <label><span id="durationLabel"></span> <select id="labDuration">
+            <option>10</option><option>30</option><option selected>60</option><option>120</option><option>300</option>
+          </select></label>
+          <label><span id="delayLabel"></span> <select id="labDelay">
+            <option>0</option><option selected>5</option><option>15</option><option>30</option><option>60</option><option>180</option>
+          </select></label>
+        </div>
+        <div id="labStats"></div>
+        <strong id="labCompare" style="color:var(--lime)"></strong>
+        <small id="labNote"></small>
+      </div>
       <div class="card limits">
         <div class="row">
           <button id="policyExport">settings.json ↓</button

@@ -85,13 +85,13 @@ def run(
         if platform in ("xcb", "wayland"):
             plugins = QLibraryInfo.path(QLibraryInfo.LibraryPath.PluginsPath)
             CDLL(str(Path(plugins) / "platforms" / f"libq{platform}.so"))
-    app = QApplication.instance() or QApplication(["QueueGlide"])
-    app.setApplicationName("QueueGlide")
+    app = QApplication.instance() or QApplication(["GPULook"])
+    app.setApplicationName("GPULook")
     if words[0] in ("ar", "he", "fa", "ur"):
         app.setLayoutDirection(Qt.LayoutDirection.RightToLeft)
     supported = QSystemTrayIcon.isSystemTrayAvailable()
     app.setQuitOnLastWindowClosed(not supported)
-    title = "QueueGlide · DEMO" if simulate else f"QueueGlide · GPU {policy.gpu}"
+    title = "GPULook · DEMO" if simulate else f"GPULook · GPU {policy.gpu}"
     panel = QWidget()
     panel.setWindowTitle(title)
     panel.setWindowFlag(Qt.WindowType.WindowStaysOnTopHint)
@@ -116,7 +116,7 @@ def run(
     menu = QMenu()
     menu.addAction(title).triggered.connect(show_panel)
     menu.addSeparator()
-    menu.addAction("×  QueueGlide").triggered.connect(app.quit)
+    menu.addAction("×  GPULook").triggered.connect(app.quit)
     tray.setContextMenu(menu)
     tray.activated.connect(
         lambda reason: (
@@ -194,7 +194,7 @@ def run(
 
 def main(argv=None) -> int:
     languages = translations()
-    parser = argparse.ArgumentParser(prog="gpu-sentinel tray")
+    parser = argparse.ArgumentParser(prog="gpulook tray")
     parser.add_argument("--config")
     parser.add_argument("--lang", default="tr", choices=languages)
     parser.add_argument("--demo", action="store_true")
