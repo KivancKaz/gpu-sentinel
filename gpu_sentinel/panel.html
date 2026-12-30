@@ -303,6 +303,9 @@
       margin-top: 16px;
       border-inline-start: 4px solid var(--dim);
     }
+    #result.expired #details {
+      opacity: 0.65;
+    }
     #result.ok {
       border-color: var(--lime);
     }
@@ -384,7 +387,7 @@
       >
         <path d="M17 2 32 8v10Q31 29 17 36 3 29 2 18V8Z" />
         <path d="M6 18h6l4-8 4 15 3-7h5" /></svg
-      >GPU Sentinel <small>v0.3</small>
+      >GPU Sentinel <small>v0.4</small>
     </div>
     <div class="row">
       <select id="language"></select
@@ -398,6 +401,9 @@
       ><button data-t="3"></button><button data-t="4"></button
       ><button data-t="26"></button>
     </nav>
+    <div id="queue" class="card spread" hidden>
+      <strong id="queueTitle"></strong><b id="queueState"></b>
+    </div>
     <div id="alert" role="status"></div>
     <section>
       <div class="spread intro">
@@ -450,6 +456,7 @@
           </div>
         </div>
       </div>
+      <p id="retention" hidden style="color: #ffca7f"></p>
       <div class="metrics" id="metrics"></div>
       <footer>— = <span data-t="8"></span></footer>
     </section>
@@ -474,6 +481,24 @@
         <button id="eventexport">JSON ↓</button>
       </div>
       <p data-t="16"></p>
+      <div id="reportStats" class="card" style="margin: 12px 0">
+        <div class="spread">
+          <b id="statsDate"></b><small id="duration"></small
+          ><button id="statsSave">Σ JSON ↓</button>
+        </div>
+        <div
+          id="timeline"
+          style="
+            height: 10px;
+            border-radius: 8px;
+            display: flex;
+            background: #333;
+            overflow: hidden;
+            margin: 18px 0;
+          "
+        ></div>
+        <div id="legend" class="row"></div>
+      </div>
       <div id="events" class="card"></div>
     </section>
   </main>
@@ -642,6 +667,46 @@
         $(id).append(row);
       }
     }
+    function displayStats() {
+      const g = card();
+      const id = g?.index ?? Object.keys(data.stats || {})[0];
+      const stats = data.stats?.[id];
+      $("reportStats").hidden = !stats;
+      $("retention").hidden = !stats?.retention;
+      put("retention", t(7) + " · VRAM ↑ · GPU ↓");
+      if (!stats) return;
+      const fields = [
+        ["idle", t(14), "#c2f875"],
+        ["busy", t(15), "#ffbe6b"],
+        ["blocked", "⊘ " + t(15), "#fb8989"],
+        ["unknown", t(8), "#a6afb9"],
+      ];
+      const sum = fields.reduce((acc, [key]) => acc + stats[key], 0);
+      const duration = (n) =>
+        [Math.floor(n / 3600), Math.floor(n / 60) % 60, Math.floor(n) % 60]
+          .map((x) => String(x).padStart(2, "0"))
+          .join(":");
+      put("statsDate", "GPU " + id + " · " + stats.date + " · ≤ 15%");
+      put("duration", "Σ " + duration(sum));
+      $("timeline").replaceChildren();
+      $("legend").replaceChildren();
+      for (const [key, label, color] of fields) {
+        const bar = document.createElement("span"),
+          item = document.createElement("small");
+        bar.style.width = (sum ? (100 * stats[key]) / sum : 0) + "%";
+        bar.style.background = color;
+        item.textContent = "● " + label + " " + duration(stats[key]);
+        item.style.color = color;
+        $("timeline").append(bar);
+        $("legend").append(item);
+      }
+    }
+    $("statsSave").onclick = () =>
+      download(
+        "daily.json",
+        JSON.stringify({ demo: data.demo, stats: data.stats }, null, 2),
+        "application/json",
+      );
     function displayEvents() {
       listing(
         "events",
@@ -678,18 +743,30 @@
       if (!report) return;
       const r = report;
       $("result").hidden = false;
-      $("result").className = "card " + r.status;
+      const age = Date.now() / 1000 - r.timestamp;
+      const stale = age >= 8 || age < 0;
+      $("result").className = "card " + (stale ? "expired" : r.status);
+      $("result").dataset.stale = String(stale);
       put(
         "verdict",
         (r.demo ? "DEMO · " : "") +
-          t({ ok: 6, warning: 7, unknown: 8 }[r.status]),
+          (stale
+            ? "◷ " + t(8)
+            : t({ ok: 6, warning: 7, unknown: 8 }[r.status])) +
+          " · " +
+          r.available +
+          "/" +
+          r.total_fields,
       );
       put(
         "checked",
         "GPU " +
           r.gpu +
           " · " +
-          new Date(r.timestamp * 1000).toLocaleString(lang),
+          new Date(r.timestamp * 1000).toLocaleString(lang) +
+          " · " +
+          Math.max(0, Math.floor(age)) +
+          " s",
       );
       $("details").replaceChildren();
       for (const [key, label, value] of [
@@ -719,6 +796,52 @@
         $("details").append(box);
       }
     }
+    function showQueue() {
+      const q = data?.queue;
+      $("queue").hidden = q === undefined;
+      if (q === undefined) return;
+      const stale =
+        lost ||
+        !q ||
+        Date.now() / 1000 - q.timestamp >= 8 ||
+        Date.now() / 1000 < q.timestamp;
+      put("queueTitle", "watch · GPU " + (q?.gpu ?? "—"));
+      put(
+        "queueState",
+        stale || q.state === "unknown"
+          ? t(8)
+          : q.allowed
+            ? "▶ " + t(14)
+            : "Ⅱ " +
+              t(15) +
+              (q.state === "ready"
+                ? " · " + Math.ceil(q.remaining_s) + " s"
+                : ""),
+      );
+      $("queueState").style.color = stale
+        ? "var(--dim)"
+        : q.allowed
+          ? "var(--lime)"
+          : "#ffbe6b";
+    }
+    function refreshAge() {
+      showQueue();
+      if (report) showReport();
+      if (
+        data &&
+        !lost &&
+        (Date.now() / 1000 - data.timestamp >= 8 ||
+          Date.now() / 1000 < data.timestamp)
+      ) {
+        lost = true;
+        $("health").disabled = true;
+        put("mode", t(25));
+        put("alert", t(25));
+        decide();
+      }
+    }
+    setInterval(refreshAge, 1000);
+    document.addEventListener("visibilitychange", refreshAge);
     $("health").onclick = async () => {
       if (checking || lost || !data) return;
       clearReport();
@@ -920,6 +1043,8 @@
       decide();
       chart();
       inventory();
+      displayStats();
+      showQueue();
     }
     $("gpu").onchange = () => {
       clearReport();
@@ -958,8 +1083,8 @@
         if (!res.ok) throw Error();
         const obj = await res.json();
         if (!obj.sample) return;
-        if (Date.now() / 1000 - obj.sample.timestamp > 15) throw Error();
-        data = { ...obj.sample, inventory: obj.inventory };
+        if (Date.now() / 1000 - obj.sample.timestamp >= 8) throw Error();
+        data = { ...obj.sample, inventory: obj.inventory, queue: obj.queue };
         lost = false;
         const select = $("gpu"),
           ids = data.cards.map((g) => g.index).join(",");

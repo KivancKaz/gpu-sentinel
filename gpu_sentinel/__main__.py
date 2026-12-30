@@ -2,29 +2,53 @@ import argparse
 import json
 import subprocess
 import sys
+
 from . import Policy, check, wait_ready
-from .scheduler import settings, watch
 from .health import inspect_gpu
+from .scheduler import settings, watch
 
 
 def main(argv=None):
     args = list(sys.argv[1:] if argv is None else argv)
+    if args[:1] == ["tray"]:
+        from .tray_ui import main as tray
+
+        return tray(args[1:])
     if args[:1] == ["dashboard"]:
         from .dashboard import main as dashboard
+
         return dashboard(args[1:])
     command = []
     if "--" in args:
         split = args.index("--")
-        command, args = args[split + 1:], args[:split]
+        command, args = args[split + 1 :], args[:split]
     parser = argparse.ArgumentParser(prog="gpu-sentinel")
-    parser.add_argument("action", choices=["status", "wait", "run", "dashboard", "health", "watch"])
-    for name, default in [("gpu", 0), ("max-load", 15), ("min-free", 4096),
-                          ("max-temp", 70), ("samples", 3), ("interval", 5),
-                          ("timeout", 600)]:
-        parser.add_argument("--" + name, type=int, default=None if name in ("gpu","max-load","min-free","max-temp") else default)
+    parser.add_argument(
+        "action",
+        choices=["status", "wait", "run", "dashboard", "health", "watch", "tray"],
+    )
+    for name, default in [
+        ("gpu", 0),
+        ("max-load", 15),
+        ("min-free", 4096),
+        ("max-temp", 70),
+        ("samples", 3),
+        ("interval", 5),
+        ("timeout", 600),
+    ]:
+        parser.add_argument(
+            "--" + name,
+            type=int,
+            default=None
+            if name in ("gpu", "max-load", "min-free", "max-temp")
+            else default,
+        )
     parser.add_argument("--block", action="append", default=[])
     parser.add_argument("--config")
     parser.add_argument("--signal")
+    parser.add_argument(
+        "--hooks", action="store_true", help="Enable configured watch notifications"
+    )
     parser.add_argument("--grace", type=int)
     config = parser.parse_args(args)
     if bool(command) != (config.action == "run"):
@@ -37,14 +61,20 @@ def main(argv=None):
             grace = 0
         if not 0 <= grace <= 86400:
             parser.error("Invalid grace")
-        values = {key: getattr(config, key) if getattr(config, key) is not None
-                  else getattr(base, key) for key in ("gpu","max_load","min_free","max_temp")}
-        policy = Policy(**values, block=base.block + tuple(config.block))
+        values = {
+            key: getattr(config, key)
+            if getattr(config, key) is not None
+            else getattr(base, key)
+            for key in ("gpu", "max_load", "min_free", "max_temp")
+        }
+        policy = Policy(
+            **values, quiet=base.quiet, block=base.block + tuple(config.block)
+        )
         if config.action == "watch":
             if not config.signal:
                 parser.error("watch needs a dedicated --signal file")
             try:
-                watch(policy, grace, config.signal)
+                watch(policy, grace, config.signal, enable_hooks=config.hooks)
             except KeyboardInterrupt:
                 return 0
         if config.action == "health":
@@ -55,12 +85,20 @@ def main(argv=None):
             result = check(policy)
             print(json.dumps(result))
             return {"ready": 0, "busy": 1, "unknown": 2}[result["state"]]
+
         def report(result):
             print(json.dumps(result), file=sys.stderr, flush=True)
-        if not wait_ready(policy, samples=config.samples, interval=config.interval,
-                          timeout=config.timeout, report=report, grace=grace):
+
+        if not wait_ready(
+            policy,
+            samples=config.samples,
+            interval=config.interval,
+            timeout=config.timeout,
+            report=report,
+            grace=grace,
+        ):
             return 2
-        return subprocess.run(command).returncode if command else 0
+        return subprocess.run(command, check=False).returncode if command else 0
     except (OSError, ValueError) as error:
         parser.error(str(error))
 

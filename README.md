@@ -1,9 +1,35 @@
-# GPU Sentinel 0.3.0
+# GPU Sentinel 0.4.0
 
-A local gate for NVIDIA jobs on Windows and Linux. Python 3.10+ and
-nvidia-smi on PATH are required. Process checks use tasklist or ps.
-No third-party runtime dependencies. The optional dashboard listens on loopback only.
-## 0.3 • Sağlık kontrolü ve otomasyon
+Keep new NVIDIA jobs waiting while games or other workloads need the GPU. Monitor locally with Python 3.10+ on Windows or Linux. The core dashboard needs no external packages. NVIDIA telemetry requires nvidia-smi. The desktop widget uses optional Qt dependencies.
+
+## Hızlı başlangıç
+
+Windows'ta ZIP'i açın. Örnek veriler için DEMO.cmd, canlı görünüm için START.cmd dosyasını çalıştırın. Taşınabilir sürümde Python 3.10+ ile dosyayı doğrudan açın. Aşağıdaki komutlar da kullanılabilir.
+
+    python GPU-Sentinel-0.4.0.pyz
+    python GPU-Sentinel-0.4.0.pyz dashboard --demo
+
+| Yeni özellik | Nasıl kullanılır |
+|---|---|
+| [Mini pencere ve sistem tepsisi](docs/TRAY.md) | Kaynak klasöründe python -m pip install ".[tray]" ardından python -m gpu_sentinel tray |
+| [Kullanım özeti](docs/ANALYTICS.md) | Olaylar sekmesinde kart başına izlenen süreler ve JSON. Renkler sırasıyla uygun, yoğun, engelli işlem, bilinmeyen. |
+| VRAM uyarısı | Yük düştükten sonra yüksek bellek kullanımı sürerse VRAM ↑ · GPU ↓ gösterilir. Bu bir sızıntı teşhisi değildir. |
+| Gece profili | settings.night.json ile yerel saat 23.00–07.00 arasında 90 W veya %45 fan sınırı aşılırsa yeni iş bekler. Bu örnekler kullanıcı ayarıdır. Fan veya güç okunamazsa izin verilmez. Donanım ayarları değişmez. |
+| [Bildirim ve uzak kuyruk](docs/HOOKS.md) | Telegram, Discord, HTTPS. Varsayılan olarak kapalı. Hem --hooks hem de hedef yapılandırması gerekir. |
+| Sağlık raporu | 5/6 ifadesi altı alandan beşinin okunduğunu gösterir. Sekiz saniye sonra rapor eski sayılır. Yeni ölçüm için düğmeye tekrar basın. |
+
+## Kuyruğu panele bağlama
+
+Aynı dizinde iki terminal açın. İlk komutun ürettiği izin dosyasını ikinci komut yalnızca okur. Paneldeki watch satırı gerçek izin sinyalidir. Önizleme kartı, geçici eşiklerle ayrı bir değerlendirmedir. İzleyicinin ürettiği kararı kullanmak için iş kuyruğunu aşağıdaki permitted örneğiyle bağlayın.
+
+    python -m gpu_sentinel watch --config settings.night.json --signal queue.sentinel.json
+    python -m gpu_sentinel dashboard --signal queue.sentinel.json
+
+Aynı sinyal yoluna ikinci izleyici yazamaz. .lock dosyası normal çıkıştan sonra disk üzerinde kalabilir. İzleyici çalışırken dosyayı silmeyin. Yerel dosya sistemi kullanın. Sinyalin kesilmesi en geç sekiz saniyede izni geçersiz kılar.
+
+[Üç inceleme turu ve doğrulama](docs/REVIEW-0.4.md)
+
+## Sağlık kontrolü ve otomasyon
 
 **START.cmd** ile yerel paneli açın. **GPU sağlığını kontrol et** düğmesi seçili kartta yeni bir okuma yapar. DEMO.cmd sadece örnek veri kullanır. Sağ üstten 50 dil arasında geçiş yapılır. Değişiklik yalnızca açık sekmeye uygulanır.
 

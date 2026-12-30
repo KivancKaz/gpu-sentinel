@@ -6,3 +6,6 @@ dist/
 
 *.sentinel.json
 settings.json
+
+*.sentinel.json.lock
+*.pyz
