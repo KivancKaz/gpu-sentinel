@@ -39,10 +39,32 @@ assert 'örnek' in settings(sys.argv[1])[0].block"""
         [sys.executable, "-c", test, str(settings)], env=env, cwd=root, check=True
     )
     for args in [["-m", "gpu_sentinel"], [str(archive)]]:
+        runtime = env if len(args) == 2 else dict(os.environ, PYTHONPATH="")
+        version = subprocess.check_output(
+            [sys.executable, *args, "--version"], env=runtime, cwd=root, text=True
+        )
+        assert version.strip() == "GPU Sentinel " + wheel.name.split("-")[1]
+        test_signal = Path(root) / "blocked.sentinel.json"
+        import time
+        test_signal.write_text(json.dumps(dict(schema="gpu-sentinel/1", gpu=0,
+            timestamp=time.time(), state="stopped", allowed=False)), encoding="utf-8")
+        if os.name == "posix":
+            # Supply a healthy fake GPU so the signal alone must prevent launch.
+            probe = Path(root) / "nvidia-smi"
+            probe.write_text("#!/bin/sh\necho '0,8192,16384,40'\n")
+            probe.chmod(0o700)
+            check = subprocess.run(
+                [sys.executable, *args, "run", "--signal", str(test_signal),
+                 "--samples", "1", "--", sys.executable, "-c", "print('unexpected')"],
+                cwd=root, env=dict(runtime, PATH=root + os.pathsep + runtime["PATH"]),
+                capture_output=True, text=True, timeout=10,
+            )
+            assert check.returncode == 2 and not check.stdout, check
+            assert "signal_stopped" in json.loads(check.stderr)["reasons"], check
         proc = subprocess.Popen(
             [sys.executable, *args, "dashboard", "--demo", "--no-browser"],
             cwd=root,
-            env=env if len(args) == 2 else dict(os.environ, PYTHONPATH=""),
+            env=runtime,
             stdout=subprocess.PIPE,
             text=True,
         )

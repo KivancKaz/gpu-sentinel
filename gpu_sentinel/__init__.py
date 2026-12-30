@@ -9,6 +9,8 @@ import time
 from dataclasses import dataclass
 from datetime import datetime
 
+__version__ = "0.5.1"
+
 DEFAULT_BLOCK = (
     "cs2",
     "gta5",

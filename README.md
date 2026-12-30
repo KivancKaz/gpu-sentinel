@@ -2,7 +2,7 @@
 
 Let a render wait until you finish playing. GPU Sentinel checks NVIDIA load, free VRAM, temperature and running apps before it starts your next command. It runs locally on Windows and Linux.
 
-**[Download the source ZIP](https://github.com/KivancKaz/gpu-sentinel/archive/refs/tags/v0.5.0.zip)** · [Türkçe rehber](docs/TR.md) · [MIT license](LICENSE)
+**[Download the source ZIP](https://github.com/KivancKaz/gpu-sentinel/archive/refs/heads/main.zip)** · [Türkçe rehber](docs/TR.md) · [MIT license](LICENSE)
 
 ![GPU Sentinel dashboard showing simulated GPU usage and a health report with five available readings](docs/dashboard.png)
 
@@ -32,7 +32,9 @@ For a long-lived queue, start these in separate terminals from the same director
     python -m gpu_sentinel watch --config settings.night.json --signal queue.sentinel.json
     python -m gpu_sentinel dashboard --lang en --signal queue.sentinel.json
 
-On the development branch, a worker can use the signal directly. Run this from the same directory while the watcher is active.
+**Upgrade to 0.5.1 before using --signal with status, wait or run.** Earlier versions accepted the argument without enforcing the watcher's decision. Verify the installed copy with `python -m gpu_sentinel --version`.
+
+A worker can use the signal directly. Run this from the same directory while the watcher is active.
 
     python -m gpu_sentinel status --signal queue.sentinel.json
     python -m gpu_sentinel run --signal queue.sentinel.json -- python -c "print('Ready')"

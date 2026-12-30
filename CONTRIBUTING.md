@@ -14,6 +14,6 @@ To test redistribution, build a Python zipapp and wheel.
 
     python tools/portable.py GPU-Sentinel.pyz
     python -m pip wheel --no-deps -w dist .
-    python tests/portable_smoke.py dist/gpu_sentinel_local-0.5.0-py3-none-any.whl GPU-Sentinel.pyz
+    python tests/portable_smoke.py dist/gpu_sentinel_local-0.5.1-py3-none-any.whl GPU-Sentinel.pyz
 
 Include the operating system family, version, steps to reproduce and expected behavior. You may add reviewed doctor output. Do not post unredacted sensor dumps, dashboard links or webhook settings.

@@ -73,3 +73,23 @@ class AdmissionTests(unittest.TestCase):
         with patch("time.sleep",side_effect=advance),patch("time.monotonic",side_effect=lambda:clock[0]):
             self.assertTrue(wait_ready(samples=2))
             self.assertEqual(self.probe.call_count,3)
+
+    def test_version_matches_package_and_dashboard(self):
+        from gpu_sentinel import __version__
+        with self.assertRaises(SystemExit) as exit_code, redirect_stdout(io.StringIO()) as output:
+            main(["--version"])
+        self.assertEqual(exit_code.exception.code, 0)
+        self.assertEqual(output.getvalue().strip(), "GPU Sentinel " + __version__)
+        self.assertIn(f'version = "{__version__}"', Path("pyproject.toml").read_text(encoding="utf-8"))
+        self.assertIn(f'<small>v{__version__}</small>', Path("gpu_sentinel/panel.html").read_text(encoding="utf-8"))
+
+    def test_wait_respects_stop(self):
+        self.publish(state="stopped", allowed=False)
+        with redirect_stderr(io.StringIO()) as output:
+            self.assertEqual(main(["wait", "--samples", "1", "--signal", str(self.path)]), 2)
+        self.assertEqual(json.loads(output.getvalue())["reasons"], ["signal_stopped"])
+
+    def test_signal_rejected_for_health(self):
+        with self.assertRaises(SystemExit) as error, redirect_stderr(io.StringIO()):
+            main(["health", "--signal", str(self.path)])
+        self.assertEqual(error.exception.code, 2)

@@ -12,14 +12,14 @@ import tempfile
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-from . import hardware, health, processes
+from . import __version__, hardware, health, processes
 from .scheduler import settings
 
 
 def diagnose(gpu=None, config=None, directory="."):
     errors = []
     report = {
-        "version": "0.5.0",
+        "version": __version__,
         "os": platform.system() if platform.system() in {"Windows", "Linux"} else "other",
         "python": f"{sys.version_info.major}.{sys.version_info.minor}",
         "driver": None,

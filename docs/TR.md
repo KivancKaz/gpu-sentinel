@@ -2,8 +2,8 @@
 
 Windows'ta ZIP'i açın. Örnek veriler için DEMO.cmd, canlı görünüm için START.cmd dosyasını çalıştırın. Taşınabilir sürümde Python 3.10+ ile dosyayı doğrudan açın. Aşağıdaki komutlar da kullanılabilir.
 
-    python GPU-Sentinel-0.5.0.pyz
-    python GPU-Sentinel-0.5.0.pyz dashboard --demo
+    python GPU-Sentinel-0.5.1.pyz
+    python GPU-Sentinel-0.5.1.pyz dashboard --demo
 
 | Yeni özellik | Nasıl kullanılır |
 |---|---|
@@ -21,7 +21,9 @@ Aynı dizinde iki terminal açın. İlk komutun ürettiği izin dosyasını ikin
     python -m gpu_sentinel watch --config settings.night.json --signal queue.sentinel.json
     python -m gpu_sentinel dashboard --signal queue.sentinel.json
 
-Geliştirme dalında ikinci terminalden doğrudan izleyici izniyle komut başlatabilirsiniz.
+**İzin dosyasını kullanmadan önce 0.5.1 sürümüne geçin.** Eski sürümler status, wait ve run komutlarında --signal seçeneğini kabul edip izleyicinin kararını uygulamıyordu. Sürümü `python -m gpu_sentinel --version` ile kontrol edin.
+
+İkinci terminalden doğrudan izleyici izniyle komut başlatabilirsiniz.
 
     python -m gpu_sentinel status --signal queue.sentinel.json
     python -m gpu_sentinel run --signal queue.sentinel.json -- python -c "print('Ready')"

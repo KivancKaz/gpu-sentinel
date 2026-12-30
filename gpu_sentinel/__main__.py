@@ -5,7 +5,7 @@ import threading
 import subprocess
 import sys
 
-from . import Policy, check_admission, wait_ready
+from . import Policy, __version__, check_admission, wait_ready
 from .health import inspect_gpu
 from .scheduler import settings, watch
 
@@ -28,6 +28,7 @@ def main(argv=None):
         split = args.index("--")
         command, args = args[split + 1 :], args[:split]
     parser = argparse.ArgumentParser(prog="gpu-sentinel")
+    parser.add_argument("--version", action="version", version=f"GPU Sentinel {__version__}")
     parser.add_argument(
         "action",
         choices=["status", "wait", "run", "dashboard", "health", "watch", "tray", "doctor"],
