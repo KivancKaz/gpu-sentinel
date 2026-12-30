@@ -19,6 +19,16 @@ def inspect(page, demo):
         if demo:
             assert "DEMO" in page.inner_text("#mode")
             assert "60 / 60" in page.inner_text("#range")
+            page.click('[data-field="temp_c"]')
+            assert "°C" in page.inner_text("#load")
+            page.click('#period button[value="600"]')
+            assert "/ 300" in page.inner_text("#range")
+            page.click('#period button[value="120"]')
+            page.click('[data-field="load"]')
+            page.locator("#chart").press("ArrowLeft")
+            assert page.is_visible("#point") and "°C" in page.inner_text("#point")
+            page.locator("#chart").press("Escape")
+            assert not page.is_visible("#point")
         page.click("#health")
         page.locator("#result").wait_for(state="visible")
         assert page.locator("#details > div").count() == 6
@@ -31,7 +41,7 @@ def inspect(page, demo):
             page.evaluate("report.timestamp -= 9;refreshAge()")
             assert page.locator("#result").get_attribute("data-stale") == "true"
             assert "normal" not in page.inner_text("#verdict")
-            page.set_viewport_size({"width": 360, "height": 830})
+            page.set_viewport_size({"width": 320, "height": 830})
             languages = page.locator("#language option").evaluate_all(
                 "(list)=>list.map(n=>n.value)"
             )
@@ -65,8 +75,27 @@ def inspect(page, demo):
         page.get_by_role("button", name="Eşikler", exact=True).click()
         page.locator("#max").fill("80")
         assert "max-load 80" in page.inner_text("#cmd")
+        with page.expect_download() as policy:
+            page.click("#policyExport")
+        profile = json.loads(policy.value.path().read_text())
+        assert profile["max_load"] == 80
         page.click("#reset")
         assert "max-load 15" in page.inner_text("#cmd")
+        page.set_input_files("#policyFile", policy.value.path())
+        page.wait_for_function("document.querySelector('#max').value === '80'", timeout=3000)
+        page.set_input_files("#policyFile", {
+            "name": "settings.json", "mimeType": "application/json",
+            "buffer": json.dumps(dict(profile, max_load=20, extra=True)).encode()
+        })
+        page.wait_for_function("document.querySelector('#policyNote').textContent.includes('settings.json')", timeout=3000)
+        assert page.input_value("#max") == "80"
+        assert page.evaluate("""() => {
+            data.queue = {timestamp:Date.now()/1000, gpu:0, allowed:false, state:'ready', remaining_s:42};
+            showQueue();
+            const count = events.length;
+            showQueue();
+            return events.length === count && events[0].source === 'watch';
+        }""")
         page.set_viewport_size({"width": 375, "height": 850})
         for tab in ["Genel bakış", "Donanım", "Eşikler", "Olaylar"]:
             page.get_by_role("button", name=tab, exact=True).click()

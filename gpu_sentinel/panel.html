@@ -11,14 +11,14 @@
     }
     body {
       margin: 0;
-      background: #101316;
+      background: #090f18;
       color: #eef2f4;
       font:
         15px system-ui,
         sans-serif;
       --dim: #a6afb9;
-      --lime: #c2f875;
-      --line: #32383e;
+      --lime: #54e5c4;
+      --line: #263445;
     }
     main,
     header {
@@ -62,9 +62,9 @@
     }
     button,
     select {
-      background: #20252a;
+      background: #162131;
       color: #eef2f4;
-      border: 1px solid #3a4046;
+      border: 1px solid #314056;
       border-radius: 9px;
       padding: 10px 14px;
       font: inherit;
@@ -109,7 +109,7 @@
       margin: 6px 0;
     }
     .card {
-      background: #191d21;
+      background: #111b28;
       border: 1px solid var(--line);
       border-radius: 17px;
       padding: 22px;
@@ -142,7 +142,7 @@
       font-size: 14px;
     }
     .bar {
-      background: #343b42;
+      background: #2c394c;
       height: 6px;
       border-radius: 6px;
       overflow: hidden;
@@ -375,19 +375,317 @@
         max-width: 100%;
       }
     }
+
+    #chart:focus-visible {
+      outline-offset: 1px;
+    }
+    .limits code {
+      font: 13px/1.75 monospace;
+      color: var(--lime);
+      padding: 15px;
+      background: #09121e;
+      border-radius: 10px;
+    }
+    #queue {
+      padding: 14px 18px;
+      margin: 0 0 20px;
+      background: #142539;
+    }
+    #policyNote:empty {
+      display: none;
+    }
+    #alert:empty {
+      display: none;
+    }
+    #status h2 {
+      font-size: 16px;
+    }
+    #badge.busy:before {
+      content: "Ⅱ  ";
+    }
+    #badge.ready:before {
+      content: "✓  ";
+    }
+    .check span:nth-child(3) {
+      font-weight: 600;
+    }
+    body {
+      background:
+        radial-gradient(ellipse at 12% 0%, #15273780, transparent 50%), #090f18;
+      min-height: 100vh;
+      --dim: #a3b3c8;
+    }
+    header {
+      padding: 18px 0;
+    }
+    nav {
+      margin: 6px 0 24px;
+      gap: 22px;
+    }
+    nav button {
+      font-size: 14px;
+    }
+    button,
+    select {
+      font-size: 14px;
+    }
+    .brand small {
+      padding: 4px 7px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      font-size: 11px;
+    }
+    .brand svg {
+      width: 29px;
+    }
+    .card {
+      border-radius: 15px;
+      box-shadow: 0 8px 30px #030a141f;
+      background: linear-gradient(125deg, #152131, #101925);
+    }
+    h1 {
+      font-weight: 650;
+      line-height: 1.2;
+      margin-top: 7px;
+    }
+    #driver {
+      letter-spacing: 0.06em;
+      color: var(--lime);
+    }
+    #health {
+      color: #05211c;
+      box-shadow: 0 3px 16px #54e5c417;
+    }
+    #health:before {
+      content: "✚";
+      margin-inline-end: 8px;
+    }
+    #health:hover {
+      background: #8ff4d8;
+    }
+    #mode,
+    #badge {
+      border-radius: 20px;
+    }
+    #mode.demo,
+    #badge.busy {
+      background: #402f20;
+      color: #ffd593;
+    }
+    #badge.ready {
+      color: var(--lime);
+      background: #123837;
+    }
+    .metrics {
+      margin-top: 18px;
+    }
+    .metrics .card {
+      position: relative;
+      padding: 17px 20px;
+    }
+    .metrics label {
+      color: var(--accent);
+      font-weight: 650;
+      font-size: 13px;
+      letter-spacing: 0.06em;
+    }
+    .metrics .value {
+      margin: 8px 0;
+      font-size: clamp(22px, 2.3vw, 30px);
+    }
+    .bar {
+      height: 4px;
+      margin: 11px 0;
+    }
+    .spark {
+      position: absolute;
+      width: 33%;
+      height: 46px;
+      top: 12px;
+      inset-inline-end: 15px;
+      max-width: 105px;
+    }
+    .grid {
+      margin-top: 16px;
+      grid-template-columns: minmax(0, 2.05fr) minmax(322px, 1fr);
+    }
+    #series,
+    #period {
+      gap: 3px;
+    }
+    #series button,
+    #period button {
+      font: 600 12px system-ui;
+      padding: 7px 9px;
+      color: var(--dim);
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 7px;
+    }
+    #period {
+      background: #0b131f;
+      border: 1px solid var(--line);
+      padding: 2px;
+      border-radius: 9px;
+    }
+    #period button[aria-pressed="true"] {
+      background: #27364a;
+      color: #fff;
+    }
+    #series button[aria-pressed="true"] {
+      background: color-mix(in srgb, var(--ink) 11%, transparent);
+      color: var(--ink);
+      border-color: color-mix(in srgb, var(--ink) 30%, transparent);
+    }
+    #period button:hover,
+    #series button:hover {
+      color: white;
+    }
+    #chart {
+      cursor: crosshair;
+      height: 211px;
+      touch-action: pan-y;
+    }
+    #point {
+      position: absolute;
+      top: 4px;
+      background: #080f1b;
+      color: #fff;
+      padding: 7px 9px;
+      pointer-events: none;
+      border: 1px solid #465674;
+      border-radius: 7px;
+    }
+    #lineLabel {
+      color: #ffbe84;
+    }
+    #lineLabel:not(:empty):before {
+      content: "┄ ";
+      font-size: 16px;
+    }
+    #load {
+      font-size: 35px;
+      letter-spacing: -1.6px;
+      margin-bottom: 3px;
+    }
+    #status {
+      gap: 6px;
+    }
+    #status .spread {
+      padding: 11px 0;
+    }
+    #summary {
+      font-size: 13px;
+      color: #b7c6d7;
+    }
+    #checks {
+      margin: 10px 0;
+    }
+    .check {
+      display: grid;
+      grid-template-columns: 18px 1fr auto auto;
+      gap: 10px;
+      align-items: center;
+      font-size: 13px;
+      padding: 9px 0;
+      font-variant-numeric: tabular-nums;
+    }
+    .check span:first-child {
+      border-radius: 100%;
+      line-height: 18px;
+      text-align: center;
+      font-weight: bold;
+      background: #233145;
+    }
+    .check[data-state="pass"] span:first-child {
+      background: #123d39;
+      color: var(--lime);
+    }
+    .check[data-state="wait"] span:first-child {
+      background: #56371e;
+      color: #ffd594;
+    }
+    .check span:last-child {
+      font-size: 12px;
+      color: var(--dim);
+    }
+    .check[data-state="wait"] span:nth-child(3) {
+      color: #ffbe84;
+    }
+    button:focus-visible,
+    select:focus-visible,
+    canvas:focus-visible {
+      outline: 2px solid var(--lime);
+      outline-offset: 3px;
+    }
+    @media (max-width: 950px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+      .spark {
+        height: 28px;
+        top: 10px;
+        inset-inline-end: 8px;
+      }
+      .metrics .card {
+        padding: 14px;
+      }
+    }
+    @media (max-width: 600px) {
+      #series button {
+        padding: 5px 6px;
+      }
+      nav {
+        gap: 0 12px;
+      }
+      .metrics .card {
+        padding: 12px;
+      }
+      .metrics label {
+        font-size: 12px;
+      }
+      #chart {
+        height: 165px;
+      }
+      #load {
+        font-size: 29px;
+      }
+      .grid {
+        gap: 10px;
+      }
+      .spark {
+        height: 22px;
+        width: 29%;
+      }
+      #peak {
+        font-size: 11px;
+      }
+      .check {
+        gap: 6px;
+      }
+      .intro .row {
+        gap: 7px;
+      }
+      #health {
+        font-size: 13px;
+      }
+      .brand small {
+        display: inline;
+      }
+    }
   </style>
   <header>
     <div class="brand">
       <svg
         viewBox="0 0 34 38"
         fill="none"
-        stroke="#c2f875"
+        stroke="#54e5c4"
         stroke-width="3"
         stroke-linejoin="round"
       >
         <path d="M17 2 32 8v10Q31 29 17 36 3 29 2 18V8Z" />
         <path d="M6 18h6l4-8 4 15 3-7h5" /></svg
-      >GPU Sentinel <small>v0.5.1</small>
+      >GPU Sentinel <small>v0.6.0</small>
     </div>
     <div class="row">
       <select id="language"></select
@@ -426,13 +724,24 @@
         <div id="details"></div>
         <p data-t="22"></p>
       </div>
+      <div class="metrics" id="metrics"></div>
       <div class="grid">
         <div class="card">
           <div class="spread">
-            <h2>GPU · <span data-t="12"></span></h2>
-            <b class="value" id="load" style="color: var(--lime)">—</b>
+            <div id="series" class="row" dir="ltr"></div>
+            <div class="row" id="period" dir="ltr">
+              <button value="120">2 min</button
+              ><button value="600">10 min</button
+              ><button value="1800">30 min</button>
+            </div>
           </div>
-          <canvas id="chart" aria-label="GPU %"></canvas>
+          <div class="spread">
+            <b class="value" id="load">—</b><small id="lineLabel"></small>
+          </div>
+          <div style="position: relative" dir="ltr">
+            <canvas id="chart" tabindex="0" aria-label="GPU %"></canvas
+            ><small id="point" hidden></small>
+          </div>
           <div class="spread">
             <small id="range"></small><small id="peak"></small>
           </div>
@@ -442,7 +751,10 @@
             <h2 data-t="16"></h2>
             <span id="badge">…</span>
           </div>
-          <p id="summary"></p>
+          <div>
+            <p id="summary"></p>
+            <div id="checks"></div>
+          </div>
           <div>
             <div class="spread">
               <label>VRAM · <span data-t="13"></span></label><b id="free">—</b>
@@ -457,7 +769,7 @@
         </div>
       </div>
       <p id="retention" hidden style="color: #ffca7f"></p>
-      <div class="metrics" id="metrics"></div>
+
       <footer>— = <span data-t="8"></span></footer>
     </section>
     <section hidden>
@@ -470,8 +782,14 @@
     <section hidden>
       <h1 data-t="4"></h1>
       <p data-t="16"></p>
-      <div id="limits" class="card limits"></div>
+      <div class="card limits" id="limits"></div>
       <div class="card limits">
+        <div class="row">
+          <button id="policyExport">settings.json ↓</button
+          ><button id="policyImport">settings.json ↑</button
+          ><input type="file" hidden id="policyFile" accept=".json" />
+        </div>
+        <small role="status" id="policyNote"></small>
         <code id="cmd"></code><button id="reset" data-t="17"></button>
       </div>
     </section>
@@ -480,7 +798,6 @@
         <h1 data-t="26"></h1>
         <button id="eventexport">JSON ↓</button>
       </div>
-      <p data-t="16"></p>
       <div id="reportStats" class="card" style="margin: 12px 0">
         <div class="spread">
           <b id="statsDate"></b><small id="duration"></small
@@ -534,6 +851,7 @@
       report = null,
       checking = false,
       events = [],
+      lastEvent = new Map(),
       requestId = 0;
     const t = (i) => dictionary.get(lang)[i];
     for (const [key, fields] of dictionary)
@@ -565,24 +883,78 @@
           '"></div>',
       );
       $(id).oninput = () => {
+        put("policyNote", "");
         if (id === "hot") clearReport();
         decide();
+        chart();
       };
     }
     $("reset").onclick = () => {
+      put("policyNote", "");
       settings.forEach(([id, , , v]) => ($(id).value = v));
       clearReport();
       decide();
+      chart();
+    };
+    function profile() {
+      return {
+        gpu: card()?.index ?? 0,
+        max_load: +$("max").value,
+        min_free: +$("min").value,
+        max_temp: +$("hot").value,
+      };
+    }
+    $("policyExport").onclick = () =>
+      download(
+        "settings.json",
+        JSON.stringify(profile(), null, 2),
+        "application/json",
+      );
+    $("policyImport").onclick = () => $("policyFile").click();
+    $("policyFile").onchange = async (e) => {
+      const file = e.target.files[0];
+      e.target.value = "";
+      if (!file) return;
+      try {
+        if (file.size > 16384) throw Error();
+        const config = JSON.parse(await file.text());
+        const keys = ["max_load", "min_free", "max_temp"];
+        if (
+          !config ||
+          Object.keys(config).some((k) => !keys.includes(k) && k !== "gpu") ||
+          ("gpu" in config && config.gpu !== (card()?.index ?? 0))
+        )
+          throw Error();
+        settings.forEach(([, min, max, , step], i) => {
+          const n = config[keys[i]];
+          if (
+            !Number.isInteger(n) ||
+            n < min ||
+            n > max ||
+            (n - min) % step !== 0
+          )
+            throw Error();
+        });
+        settings.forEach(([id], i) => ($(id).value = config[keys[i]]));
+        clearReport();
+        decide();
+        chart();
+        put("policyNote", "✓ " + t(16));
+      } catch {
+        put("policyNote", t(7) + " · settings.json");
+      }
     };
     const names = ["VRAM", "GPU °C", "CPU", "RAM"];
     names.forEach((n, i) =>
       $("metrics").insertAdjacentHTML(
         "beforeend",
         '<div class="card" style="--accent:' +
-          ["#96bafa", "#ffc183", "#c2f875", "#bfadff"][i] +
+          ["#8dbbff", "#ffac75", "#bc9bff", "#f48eca"][i] +
           '"><label>' +
           n +
-          '</label><div class="value" id="v' +
+          '</label><canvas aria-hidden="true" class="spark" id="spark' +
+          i +
+          '"></canvas><div class="value" id="v' +
           i +
           '">—</div><div class="bar"><i style="width:0" id="b' +
           i +
@@ -632,6 +1004,43 @@
         state = why.length ? "busy" : "ready";
       }
       $("badge").className = state;
+      $("checks").replaceChildren();
+      for (const [name, value, bound, ok] of [
+        [
+          "GPU",
+          fmt(g?.load, "%"),
+          "≤ " + a + "%",
+          valid(g?.load) ? g.load <= a : null,
+        ],
+        [
+          "VRAM",
+          fmt(g?.free, " MiB"),
+          "≥ " + b + " MiB",
+          valid(g?.free) ? g.free >= b : null,
+        ],
+        [
+          "GPU °C",
+          fmt(g?.temp, " °C"),
+          "< " + c + " °C",
+          valid(g?.temp) ? g.temp < c : null,
+        ],
+      ]) {
+        const row = document.createElement("div");
+        row.className = "check";
+        row.dataset.state =
+          lost || ok === null ? "unknown" : ok ? "pass" : "wait";
+        for (const text of [
+          lost || ok === null ? "—" : ok ? "✓" : "!",
+          name,
+          value,
+          bound,
+        ]) {
+          const cell = document.createElement("span");
+          cell.textContent = text;
+          row.append(cell);
+        }
+        $("checks").append(row);
+      }
       put("badge", t(state === "unknown" ? 8 : state === "busy" ? 15 : 14));
       put(
         "summary",
@@ -641,14 +1050,22 @@
             : "—"),
       );
       if (data && !lost) {
-        let entry = { gpu: g?.index ?? null, state, why, demo: data.demo };
-        const key = JSON.stringify(entry);
-        if (events[0]?.key !== key) {
-          events.unshift({ ...entry, key, time: new Date().toISOString() });
-          events.length = Math.min(events.length, 300);
-          displayEvents();
-        }
+        recordEvent({
+          source: "preview",
+          gpu: g?.index ?? null,
+          state,
+          why,
+          demo: data.demo,
+        });
       }
+    }
+    function recordEvent(entry) {
+      const key = JSON.stringify(entry);
+      if (lastEvent.get(entry.source) === key) return;
+      lastEvent.set(entry.source, key);
+      events.unshift({ ...entry, time: new Date().toISOString() });
+      events.length = Math.min(events.length, 300);
+      displayEvents();
     }
     function listing(id, items) {
       $(id).replaceChildren();
@@ -676,7 +1093,7 @@
       put("retention", t(7) + " · VRAM ↑ · GPU ↓");
       if (!stats) return;
       const fields = [
-        ["idle", t(14), "#c2f875"],
+        ["idle", t(14), "#54e5c4"],
         ["busy", t(15), "#ffbe6b"],
         ["blocked", "⊘ " + t(15), "#fb8989"],
         ["unknown", t(8), "#a6afb9"],
@@ -712,7 +1129,8 @@
         "events",
         events.map((e) => [
           new Date(e.time).toLocaleTimeString(lang),
-          "GPU " +
+          (e.source === "watch" ? "watch" : t(16)) +
+            " · GPU " +
             (e.gpu ?? "—") +
             " · " +
             t({ busy: 15, ready: 14, unknown: 8 }[e.state]) +
@@ -725,11 +1143,7 @@
       if (data)
         download(
           "events.json",
-          JSON.stringify(
-            events.map(({ key, ...entry }) => entry),
-            null,
-            2,
-          ),
+          JSON.stringify(events, null, 2),
           "application/json",
         );
     };
@@ -805,10 +1219,32 @@
         !q ||
         Date.now() / 1000 - q.timestamp >= 8 ||
         Date.now() / 1000 < q.timestamp;
+      const state =
+        stale || ["unknown", "stopped"].includes(q.state)
+          ? "unknown"
+          : q.allowed
+            ? "ready"
+            : "busy";
+      const why = stale
+        ? ["—"]
+        : q.state === "ready" && !q.allowed
+          ? ["◷"]
+          : q.state === "stopped"
+            ? ["■"]
+            : q.state === "starting"
+              ? ["…"]
+              : [];
+      recordEvent({
+        source: "watch",
+        gpu: q?.gpu ?? null,
+        state,
+        why,
+        demo: false,
+      });
       put("queueTitle", "watch · GPU " + (q?.gpu ?? "—"));
       put(
         "queueState",
-        stale || q.state === "unknown"
+        state === "unknown"
           ? t(8)
           : q.allowed
             ? "▶ " + t(14)
@@ -818,11 +1254,12 @@
                 ? " · " + Math.ceil(q.remaining_s) + " s"
                 : ""),
       );
-      $("queueState").style.color = stale
-        ? "var(--dim)"
-        : q.allowed
-          ? "var(--lime)"
-          : "#ffbe6b";
+      $("queueState").style.color =
+        state === "unknown"
+          ? "var(--dim)"
+          : q.allowed
+            ? "var(--lime)"
+            : "#ffbe6b";
     }
     function refreshAge() {
       showQueue();
@@ -869,69 +1306,7 @@
         put("health", t(5));
       }
     };
-    function chart() {
-      const el = $("chart"),
-        w = el.clientWidth,
-        h = el.clientHeight;
-      if (!w) return;
-      const d = devicePixelRatio || 1;
-      el.width = w * d;
-      el.height = h * d;
-      const ctx = el.getContext("2d");
-      ctx.scale(d, d);
-      const y = (v) => 10 + ((100 - v) * (h - 20)) / 100;
-      ctx.font = "11px monospace";
-      ctx.fillStyle = "#93a0aa";
-      ctx.strokeStyle = "#32383e";
-      for (let n = 0; n <= 100; n += 25) {
-        ctx.fillText(n + "%", 0, y(n) + 4);
-        ctx.beginPath();
-        ctx.moveTo(39, y(n));
-        ctx.lineTo(w, y(n));
-        ctx.stroke();
-      }
-      let arr = historyRows.slice(-60),
-        values = arr.map((x) => x.load).filter(valid);
-      put("range", arr.length + " / 60");
-      put("peak", values.length ? "↑ " + fmt(Math.max(...values), "%") : "");
-      if (!values.length) {
-        ctx.textAlign = "center";
-        ctx.fillText(t(8), w / 2, h / 2 - 9);
-        return;
-      }
-      const grad = ctx.createLinearGradient(0, 0, 0, h);
-      grad.addColorStop(0, "#c2f87555");
-      grad.addColorStop(1, "#c2f87500");
-      let prev = null;
-      arr.forEach((r, i) => {
-        if (!valid(r.load)) {
-          prev = null;
-          return;
-        }
-        const x = w - 5 - ((arr.length - 1 - i) * (w - 46)) / 59,
-          yy = y(r.load);
-        if (prev) {
-          ctx.beginPath();
-          ctx.moveTo(prev.x, prev.yy);
-          ctx.lineTo(x, yy);
-          ctx.strokeStyle = "#c2f875";
-          ctx.lineWidth = 2;
-          ctx.stroke();
-          ctx.lineTo(x, h - 10);
-          ctx.lineTo(prev.x, h - 10);
-          ctx.closePath();
-          ctx.fillStyle = grad;
-          ctx.fill();
-        }
-        if (i === arr.length - 1 || !prev) {
-          ctx.fillStyle = "#c2f875";
-          ctx.beginPath();
-          ctx.arc(x, yy, 3, 0, Math.PI * 2);
-          ctx.fill();
-        }
-        prev = { x, yy };
-      });
-    }
+    /* HISTORY_JS */
     window.onresize = chart;
     document.querySelectorAll("nav button").forEach(
       (b, i) =>
@@ -990,6 +1365,8 @@
         time: new Date(data.timestamp * 1000).toISOString(),
         gpu: g?.index,
         load: g?.load,
+        vram_pct:
+          valid(g?.free) && g?.total ? 100 * (1 - g.free / g.total) : null,
         free_mib: g?.free,
         temp_c: g?.temp,
         power_w: g?.power,
@@ -1016,7 +1393,7 @@
         g ? "GPU " + g.index + " / " + t(21) + " " + g.driver : "GPU",
       );
       put("load", fmt(g?.load, "%"));
-      put("free", fmt(g?.free, " MiB"));
+      put("free", valid(g?.free) ? fmt(g.free / 1024, " GiB", 2) : "—");
       put("fan", fmt(g?.fan, "%"));
       put("power", fmt(g?.power, " W", 1));
       metric(
@@ -1048,6 +1425,7 @@
     }
     $("gpu").onchange = () => {
       clearReport();
+      cursor = null;
       last = -1;
       historyRows = [];
       render();
@@ -1083,7 +1461,11 @@
         if (!res.ok) throw Error();
         const obj = await res.json();
         if (!obj.sample) return;
-        if (Date.now() / 1000 - obj.sample.timestamp >= 8) throw Error();
+        if (
+          Date.now() / 1000 < obj.sample.timestamp ||
+          Date.now() / 1000 - obj.sample.timestamp >= 8
+        )
+          throw Error();
         data = { ...obj.sample, inventory: obj.inventory, queue: obj.queue };
         lost = false;
         const select = $("gpu"),
@@ -1097,6 +1479,7 @@
           select.dataset.ids = ids;
           if (data.cards.some((g) => String(g.index) === old))
             select.value = old;
+          cursor = null;
           historyRows = [];
           last = -1;
         }

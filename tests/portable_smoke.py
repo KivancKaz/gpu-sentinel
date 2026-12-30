@@ -73,6 +73,7 @@ assert 'örnek' in settings(sys.argv[1])[0].block"""
             with urlopen(address, timeout=5) as response:
                 html = response.read().decode("utf-8")
                 assert "__LOCALES__" not in html and "GPU Sentinel" in html
+                assert "function chart()" in html
         finally:
             proc.terminate()
             proc.wait(timeout=5)

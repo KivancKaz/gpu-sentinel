@@ -8,6 +8,13 @@ Let a render wait until you finish playing. GPU Sentinel checks NVIDIA load, fre
 
 *Demo data. The health check reads available sensors without running a stress test. It cannot estimate remaining GPU life.*
 
+## Explore the dashboard in 0.6.0
+
+- Switch between GPU load, VRAM, temperature, power, CPU and RAM over 2, 10 or 30 minutes. Tap the graph or focus it and use the arrow keys to inspect a reading. Escape clears the cursor. Gaps indicate missing readings or an interruption longer than eight seconds.
+- Compare each reading with the threshold beside it. The Events tab separates local previews from decisions reported by a connected `watch` process.
+- In Thresholds, download the current sliders with **settings.json ↓** or restore them with **settings.json ↑**. Import accepts `max_load`, `min_free`, `max_temp` and an optional matching `gpu`. Advanced policies stay in the CLI. Loading a file only changes the preview.
+- CSV includes up to 900 recent samples regardless of the visible range. Switching cards or reloading clears chart history.
+
 ## Try it in a minute
 
 Extract the ZIP and open a terminal in the extracted folder. The core requires Python 3.10 or newer. No account or Python dependencies are needed. The demo works without NVIDIA hardware.
@@ -32,7 +39,7 @@ For a long-lived queue, start these in separate terminals from the same director
     python -m gpu_sentinel watch --config settings.night.json --signal queue.sentinel.json
     python -m gpu_sentinel dashboard --lang en --signal queue.sentinel.json
 
-**Upgrade to 0.5.1 before using --signal with status, wait or run.** Earlier versions accepted the argument without enforcing the watcher's decision. Verify the installed copy with `python -m gpu_sentinel --version`.
+**Upgrade to 0.5.1 or later before using --signal with status, wait or run.** Earlier versions accepted the argument without enforcing the watcher's decision. Verify the installed copy with `python -m gpu_sentinel --version`.
 
 A worker can use the signal directly. Run this from the same directory while the watcher is active.
 

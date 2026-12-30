@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "gpu-sentinel-local"
-version = "0.5.1"
+version = "0.6.0"
 description = "Local admission checks for NVIDIA GPU workloads"
 requires-python = ">=3.10"
 license = {file = "LICENSE"}
@@ -13,7 +13,7 @@ license = {file = "LICENSE"}
 gpu-sentinel = "gpu_sentinel.__main__:main"
 
 [tool.setuptools.package-data]
-gpu_sentinel = ["panel.html", "languages.txt"]
+gpu_sentinel = ["panel.html", "languages.txt", "history.js"]
 
 [project.optional-dependencies]
 tray = ["PySide6-Essentials>=6.6,<7"]

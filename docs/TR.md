@@ -2,8 +2,10 @@
 
 Windows'ta ZIP'i açın. Örnek veriler için DEMO.cmd, canlı görünüm için START.cmd dosyasını çalıştırın. Taşınabilir sürümde Python 3.10+ ile dosyayı doğrudan açın. Aşağıdaki komutlar da kullanılabilir.
 
-    python GPU-Sentinel-0.5.1.pyz
-    python GPU-Sentinel-0.5.1.pyz dashboard --demo
+    python GPU-Sentinel-0.6.0.pyz
+    python GPU-Sentinel-0.6.0.pyz dashboard --demo
+
+![GPU Sentinel 0.6.0 Türkçe paneli, örnek veriler](dashboard-tr.png)
 
 | Yeni özellik | Nasıl kullanılır |
 |---|---|
@@ -21,7 +23,7 @@ Aynı dizinde iki terminal açın. İlk komutun ürettiği izin dosyasını ikin
     python -m gpu_sentinel watch --config settings.night.json --signal queue.sentinel.json
     python -m gpu_sentinel dashboard --signal queue.sentinel.json
 
-**İzin dosyasını kullanmadan önce 0.5.1 sürümüne geçin.** Eski sürümler status, wait ve run komutlarında --signal seçeneğini kabul edip izleyicinin kararını uygulamıyordu. Sürümü `python -m gpu_sentinel --version` ile kontrol edin.
+**İzin dosyasını kullanmadan önce en az 0.5.1 sürümüne geçin.** Eski sürümler status, wait ve run komutlarında --signal seçeneğini kabul edip izleyicinin kararını uygulamıyordu. Sürümü `python -m gpu_sentinel --version` ile kontrol edin.
 
 İkinci terminalden doğrudan izleyici izniyle komut başlatabilirsiniz.
 
@@ -84,7 +86,10 @@ Windows'ta Python 3.10 veya üstünü kurup arşivi çıkarın. START.cmd gerçe
     python -m gpu_sentinel dashboard --demo
     python -m gpu_sentinel dashboard --no-browser
 
-- Genel bakışta kart seçin. Grafik son 60 örneği, CSV son 900 örneği içerir. Kart değişince geçmiş sıfırlanır.
+- Genel bakışta kart seçin. GPU yükü, VRAM, sıcaklık, güç, CPU ve RAM grafiklerini 2, 10 veya 30 dakikalık aralıklarda inceleyin. Ölçümü görmek için grafiğe dokunun veya grafiğe odaklanıp yön tuşlarını kullanın. Esc ile seçimi kaldırın. Eksik ölçümlerde ve sekiz saniyeyi aşan kesintilerde çizgi kesilir.
+- CSV son 900 örneğe kadar veri içerir. Kart değişince veya sayfa yenilenince grafik geçmişi sıfırlanır.
+- Olaylar sekmesinde **Önizleme** paneldeki eşiklerin sonucunu, **watch** bağlı izleyicinin kararını gösterir.
+- Eşikler sekmesinde **settings.json ↓** ile üç eşik değerini kaydedin. **settings.json ↑** ile geri yükleyin. Dosyada `max_load`, `min_free`, `max_temp` ve isteğe bağlı olarak seçili kartla eşleşen `gpu` olabilir. Ek kurallar içeren dosyaları komut satırında kullanın.
 - Donanım sekmesi yerel bileşenleri listeler. JSON indirmeden önce listeyi kontrol edin. Windows PowerShell ve CIM, Linux lsblk ve lspci verileri erişim ölçüsünde kullanılır.
 - Eşikler sekmesi geçici önizleme yapar ve eşdeğer CLI komutunu gösterir. Sistem ayarlarını değiştirmez.
 - Yerel panel adresini paylaşmayın. İzlemeyi bitirmek için terminalde Ctrl+C kullanın. Tarayıcı kendiliğinden açılmazsa terminaldeki adresi aynı bilgisayarda açın.

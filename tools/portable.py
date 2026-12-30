@@ -10,7 +10,7 @@ root = Path(__file__).resolve().parents[1]
 with TemporaryDirectory() as stage:
     folder = Path(stage) / "gpu_sentinel"
     folder.mkdir()
-    for name in ["*.py", "panel.html", "languages.txt"]:
+    for name in ["*.py", "panel.html", "languages.txt", "history.js"]:
         for source in (root / "gpu_sentinel").glob(name):
             shutil.copy2(source, folder / source.name)
     shutil.copy2(root / "LICENSE", Path(stage) / "LICENSE")

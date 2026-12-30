@@ -91,6 +91,7 @@ def identify(state, simulate):
 def server(state, signal_path=None, lang="tr"):
     token = secrets.token_urlsafe(28)
     html = files("gpu_sentinel").joinpath("panel.html").read_bytes()
+    html = html.replace(b"/* HISTORY_JS */", files("gpu_sentinel").joinpath("history.js").read_bytes())
 
     languages = (
         files("gpu_sentinel").joinpath("languages.txt").read_text(encoding="utf8")
