@@ -2,10 +2,14 @@
 
 Windows'ta ZIP'i açın. Örnek veriler için DEMO.cmd, canlı görünüm için START.cmd dosyasını çalıştırın. Taşınabilir sürümde Python 3.10+ ile dosyayı doğrudan açın. Aşağıdaki komutlar da kullanılabilir.
 
-    python GPU-Sentinel-0.6.0.pyz
-    python GPU-Sentinel-0.6.0.pyz dashboard --demo
+    python GPU-Sentinel-0.6.1.pyz
+    python GPU-Sentinel-0.6.1.pyz dashboard --demo
 
 ![GPU Sentinel 0.6.0 Türkçe paneli, örnek veriler](dashboard-tr.png)
+
+Üstteki 🎨 menüsünden tema seçin. Orijinal yeşil tema ve altı yeni seçenek vardır. Açık temadaki altın rengi, beyaz arka planda okunabilirliği artırır. Seçim aynı panel oturumunda sayfa yenilenince korunur. Yeni oturumu belirli bir temayla başlatmak için `python -m gpu_sentinel dashboard --theme dark-blue` kullanabilirsiniz.
+
+![Altı yeni tema](themes.jpg)
 
 | Yeni özellik | Nasıl kullanılır |
 |---|---|

@@ -1,21 +1,22 @@
 // Data is kept in memory. Elapsed time, not sample index, determines position.
 const series = {
-  load: ["GPU", "%", "#54e5c4"],
-  vram_pct: ["VRAM", "%", "#8dbbff"],
-  temp_c: ["GPU °C", " °C", "#ffac75"],
-  power_w: ["GPU W", " W", "#ffdb75"],
-  cpu: ["CPU", "%", "#bc9bff"],
-  ram_pct: ["RAM", "%", "#f48eca"],
+  load: ["GPU", "%", "--lime"],
+  vram_pct: ["VRAM", "%", "--vram"],
+  temp_c: ["GPU °C", " °C", "--temp"],
+  power_w: ["GPU W", " W", "--power"],
+  cpu: ["CPU", "%", "--cpu"],
+  ram_pct: ["RAM", "%", "--ram"],
 };
 let field = "load",
   period = 120,
   cursor = null;
 const graph = $("chart");
+const themeColor = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 for (const [key, [title, , color]] of Object.entries(series)) {
   const button = document.createElement("button");
   button.textContent = title;
   button.dataset.field = key;
-  button.style.setProperty("--ink", color);
+  button.style.setProperty("--ink", "var(" + color + ")");
   button.onclick = () => {
     field = key;
     cursor = null;
@@ -69,19 +70,20 @@ function paint(ctx, rows, key, x, y, bottom, mini = false) {
   for (const r of rows) {
     const stamp = Date.parse(r.time);
     if (!valid(r[key]) || (prev !== null && stamp - prev > 8000)) {
-      trace(ctx, points, series[key][2], bottom, mini);
+      trace(ctx, points, themeColor(series[key][2]), bottom, mini);
       points = [];
     }
     if (valid(r[key])) points.push([x(stamp), y(r[key])]);
     prev = stamp;
   }
-  trace(ctx, points, series[key][2], bottom, mini);
+  trace(ctx, points, themeColor(series[key][2]), bottom, mini);
 }
 function chart() {
   const surface = canvasContext(graph);
   if (!surface) return;
   const { w, h, ctx } = surface;
-  const [title, unit, color] = series[field];
+  const [title, unit, colorKey] = series[field];
+  const color = themeColor(colorKey);
   const end = Date.parse(historyRows.at(-1)?.time) || Date.now(),
     start = end - period * 1000;
   const rows = historyRows.filter(
@@ -135,8 +137,8 @@ function chart() {
   for (const b of $("period").children)
     b.setAttribute("aria-pressed", Number(b.value) === period);
   ctx.font = "11px ui-monospace,monospace";
-  ctx.fillStyle = "#98aabd";
-  ctx.strokeStyle = "#2a3545";
+  ctx.fillStyle = themeColor("--dim");
+  ctx.strokeStyle = themeColor("--line");
   ctx.setLineDash([3, 4]);
   for (let i = 0; i <= 4; i++) {
     const n = (i * top) / 4;
@@ -154,7 +156,7 @@ function chart() {
   }
   ctx.setLineDash([]);
   if (valid(limit) && limit >= 0 && limit <= top) {
-    ctx.strokeStyle = "#fdb771aa";
+    ctx.strokeStyle = themeColor("--warn") + "aa";
     ctx.setLineDash([6, 5]);
     ctx.beginPath();
     ctx.moveTo(43, y(limit));
@@ -177,7 +179,7 @@ function chart() {
         : b,
     );
     const xx = x(Date.parse(nearest.time));
-    ctx.strokeStyle = "#d4e0ef88";
+    ctx.strokeStyle = themeColor("--dim") + "88";
     ctx.beginPath();
     ctx.moveTo(xx, 7);
     ctx.lineTo(xx, base);

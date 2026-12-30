@@ -6,19 +6,120 @@
   />
   <title>GPU Sentinel</title>
   <style>
+    :root {
+      color-scheme: dark;
+      --bg: #090f18;
+      --text: #eef2f4;
+      --dim: #a3b3c8;
+      --lime: #54e5c4;
+      --line: #263445;
+      --control: #162131;
+      --control-line: #314056;
+      --card-start: #152131;
+      --card-end: #101925;
+      --track: #2c394c;
+      --neutral-bg: #233145;
+      --warn-bg: #402f20;
+      --warn: #ffd593;
+      --ok-bg: #123837;
+      --ok: #54e5c4;
+      --danger: #fb8989;
+      --on-accent: #05211c;
+      --inset: #0b131f;
+      --queue-bg: #142539;
+      --glow: #15273780;
+      --shadow: #030a141f;
+      --accent-hover: #8ff4d8;
+      --selected: #27364a;
+      --vram: #8dbbff;
+      --temp: #ffac75;
+      --cpu: #bc9bff;
+      --ram: #f48eca;
+      --power: #ffdb75;
+    }
+    :root[data-theme^="dark-"] {
+      --bg: #090909;
+      --text: #f4f4f5;
+      --dim: #b1b1ba;
+      --line: #303038;
+      --control: #202024;
+      --control-line: #53535d;
+      --card-start: #18181c;
+      --card-end: #101013;
+      --track: #3d3d45;
+      --neutral-bg: #303038;
+      --inset: #0d0d10;
+      --queue-bg: #1c1c20;
+      --glow: #27272c80;
+      --shadow: #00000030;
+      --selected: #383840;
+      --on-accent: #101014;
+    }
+    :root[data-theme^="light-"] {
+      color-scheme: light;
+      --bg: #ffffff;
+      --text: #161b23;
+      --dim: #4b5868;
+      --line: #cdd4de;
+      --control: #ffffff;
+      --control-line: #808b9b;
+      --card-start: #ffffff;
+      --card-end: #f5f7fa;
+      --track: #dbe0e8;
+      --neutral-bg: #e8edf2;
+      --inset: #f1f4f8;
+      --queue-bg: #edf2f8;
+      --glow: #dbeafe55;
+      --shadow: #24344b13;
+      --selected: #e3e9f1;
+      --on-accent: #ffffff;
+      --warn: #875000;
+      --warn-bg: #fff1d4;
+      --ok: #126b44;
+      --ok-bg: #def6e7;
+      --danger: #ae2538;
+      --vram: #1755a7;
+      --temp: #984214;
+      --cpu: #6840a6;
+      --ram: #a82b65;
+      --power: #805500;
+    }
+    :root[data-theme="dark-blue"] {
+      --lime: #80b9ff;
+      --accent-hover: #b4d6ff;
+    }
+    :root[data-theme="dark-white"] {
+      --lime: #f3f4f6;
+      --accent-hover: #ffffff;
+    }
+    :root[data-theme="dark-yellow"] {
+      --lime: #f9d65c;
+      --accent-hover: #ffe995;
+    }
+    :root[data-theme="light-blue"] {
+      --lime: #1655ad;
+      --accent-hover: #104587;
+    }
+    :root[data-theme="light-black"] {
+      --lime: #25272b;
+      --accent-hover: #121212;
+    }
+    :root[data-theme="light-yellow"] {
+      --lime: #805400;
+      --accent-hover: #684400;
+    }
+    #theme { max-width: 180px; }
+    @media (max-width: 480px) { #theme, #language { max-width: 48%; padding: 8px; } }
     * {
       box-sizing: border-box;
     }
     body {
       margin: 0;
-      background: #090f18;
-      color: #eef2f4;
+      background: var(--bg);
+      color: var(--text);
       font:
         15px system-ui,
         sans-serif;
-      --dim: #a6afb9;
-      --lime: #54e5c4;
-      --line: #263445;
     }
     main,
     header {
@@ -62,9 +163,9 @@
     }
     button,
     select {
-      background: #162131;
-      color: #eef2f4;
-      border: 1px solid #314056;
+      background: var(--control);
+      color: var(--text);
+      border: 1px solid var(--control-line);
       border-radius: 9px;
       padding: 10px 14px;
       font: inherit;
@@ -109,7 +210,7 @@
       margin: 6px 0;
     }
     .card {
-      background: #111b28;
+      background: var(--card-end);
       border: 1px solid var(--line);
       border-radius: 17px;
       padding: 22px;
@@ -142,7 +243,7 @@
       font-size: 14px;
     }
     .bar {
-      background: #2c394c;
+      background: var(--track);
       height: 6px;
       border-radius: 6px;
       overflow: hidden;
@@ -164,20 +265,20 @@
     #mode {
       border-radius: 8px;
       display: inline-block;
-      background: #282f35;
-      color: #ced8de;
+      background: var(--neutral-bg);
+      color: var(--text);
       padding: 6px 10px;
       font-size: 13px;
       font-weight: 600;
     }
     #mode.demo,
     #badge.busy {
-      background: #3c3021;
-      color: #ffca7f;
+      background: var(--warn-bg);
+      color: var(--warn);
     }
     #badge.ready {
-      background: #263827;
-      color: var(--lime);
+      background: var(--ok-bg);
+      color: var(--ok);
     }
     #status {
       display: flex;
@@ -216,7 +317,7 @@
       display: none !important;
     }
     #alert {
-      color: #ffcc86;
+      color: var(--warn);
       margin: 15px 0;
     }
     #summary {
@@ -293,7 +394,7 @@
     }
     #health {
       background: var(--lime);
-      color: #131b0d;
+      color: var(--on-accent);
       font-weight: 650;
     }
     button:disabled {
@@ -307,10 +408,10 @@
       opacity: 0.65;
     }
     #result.ok {
-      border-color: var(--lime);
+      border-color: var(--ok);
     }
     #result.warning {
-      border-color: #ffad62;
+      border-color: var(--warn);
     }
     #details {
       display: grid;
@@ -323,7 +424,7 @@
       margin-top: 6px;
     }
     [data-flag="true"] {
-      color: #ffad62;
+      color: var(--warn);
     }
     #events {
       margin-top: 18px;
@@ -383,13 +484,13 @@
       font: 13px/1.75 monospace;
       color: var(--lime);
       padding: 15px;
-      background: #09121e;
+      background: var(--inset);
       border-radius: 10px;
     }
     #queue {
       padding: 14px 18px;
       margin: 0 0 20px;
-      background: #142539;
+      background: var(--queue-bg);
     }
     #policyNote:empty {
       display: none;
@@ -411,9 +512,8 @@
     }
     body {
       background:
-        radial-gradient(ellipse at 12% 0%, #15273780, transparent 50%), #090f18;
+        radial-gradient(ellipse at 12% 0%, var(--glow), transparent 50%), var(--bg);
       min-height: 100vh;
-      --dim: #a3b3c8;
     }
     header {
       padding: 18px 0;
@@ -436,12 +536,13 @@
       font-size: 11px;
     }
     .brand svg {
+      color: var(--lime);
       width: 29px;
     }
     .card {
       border-radius: 15px;
-      box-shadow: 0 8px 30px #030a141f;
-      background: linear-gradient(125deg, #152131, #101925);
+      box-shadow: 0 8px 30px var(--shadow);
+      background: linear-gradient(125deg, var(--card-start), var(--card-end));
     }
     h1 {
       font-weight: 650;
@@ -453,15 +554,15 @@
       color: var(--lime);
     }
     #health {
-      color: #05211c;
-      box-shadow: 0 3px 16px #54e5c417;
+      color: var(--on-accent);
+      box-shadow: 0 3px 16px var(--glow);
     }
     #health:before {
       content: "✚";
       margin-inline-end: 8px;
     }
     #health:hover {
-      background: #8ff4d8;
+      background: var(--accent-hover);
     }
     #mode,
     #badge {
@@ -469,12 +570,12 @@
     }
     #mode.demo,
     #badge.busy {
-      background: #402f20;
-      color: #ffd593;
+      background: var(--warn-bg);
+      color: var(--warn);
     }
     #badge.ready {
-      color: var(--lime);
-      background: #123837;
+      color: var(--ok);
+      background: var(--ok-bg);
     }
     .metrics {
       margin-top: 18px;
@@ -523,14 +624,14 @@
       border-radius: 7px;
     }
     #period {
-      background: #0b131f;
+      background: var(--inset);
       border: 1px solid var(--line);
       padding: 2px;
       border-radius: 9px;
     }
     #period button[aria-pressed="true"] {
-      background: #27364a;
-      color: #fff;
+      background: var(--selected);
+      color: var(--text);
     }
     #series button[aria-pressed="true"] {
       background: color-mix(in srgb, var(--ink) 11%, transparent);
@@ -549,15 +650,15 @@
     #point {
       position: absolute;
       top: 4px;
-      background: #080f1b;
-      color: #fff;
+      background: var(--inset);
+      color: var(--text);
       padding: 7px 9px;
       pointer-events: none;
-      border: 1px solid #465674;
+      border: 1px solid var(--control-line);
       border-radius: 7px;
     }
     #lineLabel {
-      color: #ffbe84;
+      color: var(--warn);
     }
     #lineLabel:not(:empty):before {
       content: "┄ ";
@@ -576,7 +677,7 @@
     }
     #summary {
       font-size: 13px;
-      color: #b7c6d7;
+      color: var(--dim);
     }
     #checks {
       margin: 10px 0;
@@ -595,22 +696,22 @@
       line-height: 18px;
       text-align: center;
       font-weight: bold;
-      background: #233145;
+      background: var(--neutral-bg);
     }
     .check[data-state="pass"] span:first-child {
-      background: #123d39;
-      color: var(--lime);
+      background: var(--ok-bg);
+      color: var(--ok);
     }
     .check[data-state="wait"] span:first-child {
-      background: #56371e;
-      color: #ffd594;
+      background: var(--warn-bg);
+      color: var(--warn);
     }
     .check span:last-child {
       font-size: 12px;
       color: var(--dim);
     }
     .check[data-state="wait"] span:nth-child(3) {
-      color: #ffbe84;
+      color: var(--warn);
     }
     button:focus-visible,
     select:focus-visible,
@@ -679,15 +780,16 @@
       <svg
         viewBox="0 0 34 38"
         fill="none"
-        stroke="#54e5c4"
+        stroke="currentColor"
         stroke-width="3"
         stroke-linejoin="round"
       >
         <path d="M17 2 32 8v10Q31 29 17 36 3 29 2 18V8Z" />
         <path d="M6 18h6l4-8 4 15 3-7h5" /></svg
-      >GPU Sentinel <small>v0.6.0</small>
+      >GPU Sentinel <small>v0.6.1</small>
     </div>
     <div class="row">
+      <select id="theme" aria-label="Theme"></select>
       <select id="language"></select
       ><time id="clock"></time><span id="mode">…</span>
     </div>
@@ -768,7 +870,7 @@
           </div>
         </div>
       </div>
-      <p id="retention" hidden style="color: #ffca7f"></p>
+      <p id="retention" hidden style="color: var(--warn)"></p>
 
       <footer>— = <span data-t="8"></span></footer>
     </section>
@@ -809,7 +911,7 @@
             height: 10px;
             border-radius: 8px;
             display: flex;
-            background: #333;
+            background: var(--track);
             overflow: hidden;
             margin: 18px 0;
           "
@@ -949,7 +1051,7 @@
       $("metrics").insertAdjacentHTML(
         "beforeend",
         '<div class="card" style="--accent:' +
-          ["#8dbbff", "#ffac75", "#bc9bff", "#f48eca"][i] +
+          ["var(--vram)", "var(--temp)", "var(--cpu)", "var(--ram)"][i] +
           '"><label>' +
           n +
           '</label><canvas aria-hidden="true" class="spark" id="spark' +
@@ -1093,10 +1195,10 @@
       put("retention", t(7) + " · VRAM ↑ · GPU ↓");
       if (!stats) return;
       const fields = [
-        ["idle", t(14), "#54e5c4"],
-        ["busy", t(15), "#ffbe6b"],
-        ["blocked", "⊘ " + t(15), "#fb8989"],
-        ["unknown", t(8), "#a6afb9"],
+        ["idle", t(14), "var(--ok)"],
+        ["busy", t(15), "var(--warn)"],
+        ["blocked", "⊘ " + t(15), "var(--danger)"],
+        ["unknown", t(8), "var(--dim)"],
       ];
       const sum = fields.reduce((acc, [key]) => acc + stats[key], 0);
       const duration = (n) =>
@@ -1258,8 +1360,8 @@
         state === "unknown"
           ? "var(--dim)"
           : q.allowed
-            ? "var(--lime)"
-            : "#ffbe6b";
+            ? "var(--ok)"
+            : "var(--warn)";
     }
     function refreshAge() {
       showQueue();
@@ -1307,6 +1409,37 @@
       }
     };
     /* HISTORY_JS */
+    const themeNames = [
+      ["original", "Original · Green", "Orijinal · Yeşil"],
+      ["dark-blue", "Black · Blue", "Siyah · Mavi"],
+      ["dark-white", "Black · White", "Siyah · Beyaz"],
+      ["dark-yellow", "Black · Yellow", "Siyah · Sarı"],
+      ["light-blue", "White · Blue", "Beyaz · Mavi"],
+      ["light-black", "White · Black", "Beyaz · Siyah"],
+      ["light-yellow", "White · Gold", "Beyaz · Altın"],
+    ];
+    const themeSelect = $("theme");
+    function applyTheme(name) {
+      if (!themeNames.some(([key]) => key === name)) name = "original";
+      document.documentElement.dataset.theme = name;
+      themeSelect.value = name;
+      chart();
+    }
+    let initialTheme = "__THEME__";
+    try { initialTheme = localStorage.getItem("sentinel-theme") || initialTheme; } catch {}
+    themeSelect.onchange = () => {
+      applyTheme(themeSelect.value);
+      try { localStorage.setItem("sentinel-theme", themeSelect.value); } catch {}
+    };
+    function localizeThemes() {
+      const selected = document.documentElement.dataset.theme || initialTheme;
+      themeSelect.replaceChildren(...themeNames.map(([key, en, tr]) =>
+        new Option("🎨 " + (lang === "tr" ? tr : en), key)
+      ));
+      themeSelect.setAttribute("aria-label", lang === "tr" ? "Tema" : "Theme");
+      applyTheme(selected);
+    }
+
     window.onresize = chart;
     document.querySelectorAll("nav button").forEach(
       (b, i) =>
@@ -1351,6 +1484,7 @@
         .querySelectorAll("[data-t]")
         .forEach((e) => (e.textContent = t(+e.dataset.t)));
       $("language").setAttribute("aria-label", t(24));
+      localizeThemes();
       put("maxLabel", "GPU · " + t(12) + " ≤");
       put("minLabel", "VRAM · " + t(13) + " ≥");
       put("hotLabel", "GPU · " + t(9) + " <");

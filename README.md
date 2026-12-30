@@ -8,7 +8,17 @@ Let a render wait until you finish playing. GPU Sentinel checks NVIDIA load, fre
 
 *Demo data. The health check reads available sensors without running a stress test. It cannot estimate remaining GPU life.*
 
-## Explore the dashboard in 0.6.0
+## Appearance
+
+![Six additional dashboard themes using simulated readings](docs/themes.jpg)
+
+Choose a theme in the header. The original green design remains available alongside six new palettes: Black/Blue, Black/White, Black/Yellow, White/Blue, White/Black and White/Gold. The selection survives page reloads while a dashboard server is running. To specify an initial theme for a new server, use, for example:
+
+    python -m gpu_sentinel dashboard --theme light-blue --lang en
+
+Use dark-blue, dark-white, dark-yellow, light-blue, light-black, light-yellow or original. Warning and ready indicators retain their own colors.
+
+## Explore the dashboard
 
 - Switch between GPU load, VRAM, temperature, power, CPU and RAM over 2, 10 or 30 minutes. Tap the graph or focus it and use the arrow keys to inspect a reading. Escape clears the cursor. Gaps indicate missing readings or an interruption longer than eight seconds.
 - Compare each reading with the threshold beside it. The Events tab separates local previews from decisions reported by a connected `watch` process.

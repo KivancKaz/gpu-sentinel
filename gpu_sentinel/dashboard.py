@@ -88,7 +88,12 @@ def identify(state, simulate):
     )
 
 
-def server(state, signal_path=None, lang="tr"):
+THEMES = ("original", "dark-blue", "dark-white", "dark-yellow", "light-blue", "light-black", "light-yellow")
+
+
+def server(state, signal_path=None, lang="tr", theme="original"):
+    if theme not in THEMES:
+        raise ValueError("Unsupported theme")
     token = secrets.token_urlsafe(28)
     html = files("gpu_sentinel").joinpath("panel.html").read_bytes()
     html = html.replace(b"/* HISTORY_JS */", files("gpu_sentinel").joinpath("history.js").read_bytes())
@@ -100,6 +105,7 @@ def server(state, signal_path=None, lang="tr"):
     if lang not in {row.split("|")[0] for row in languages.splitlines()}:
         raise ValueError("Unsupported language")
     html = html.replace(b'"__LANG__"', json.dumps(lang).encode())
+    html = html.replace(b'"__THEME__"', json.dumps(theme).encode())
     lock = threading.Lock()
 
     class Handler(BaseHTTPRequestHandler):
@@ -167,6 +173,7 @@ def main(argv=None):
     )
     languages = files("gpu_sentinel").joinpath("languages.txt").read_text(encoding="utf-8")
     parser.add_argument("--lang", default="tr", choices=[row.split("|")[0] for row in languages.splitlines()])
+    parser.add_argument("--theme", choices=THEMES, default="original", help="Initial dashboard color theme")
     args = parser.parse_args(argv)
     if args.signal and (args.demo or not args.signal.endswith(".sentinel.json")):
         parser.error("Use a *.sentinel.json path outside demo mode")
@@ -176,7 +183,7 @@ def main(argv=None):
         state["examples"] = [
             dict(demo(t), timestamp=start + t * 2) for t in range(-59, 0)
         ]
-    http, url = server(state, args.signal, args.lang)
+    http, url = server(state, args.signal, args.lang, args.theme)
     for fn in (monitor, identify):
         threading.Thread(target=fn, args=(state, args.demo), daemon=True).start()
     print(url, flush=True)

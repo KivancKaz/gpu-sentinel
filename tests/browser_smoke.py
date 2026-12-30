@@ -19,6 +19,27 @@ def inspect(page, demo):
         if demo:
             assert "DEMO" in page.inner_text("#mode")
             assert "60 / 60" in page.inner_text("#range")
+            themes = page.locator("#theme option").evaluate_all("(list)=>list.map(n=>n.value)")
+            assert len(set(themes)) == 7
+            for theme in themes:
+                page.select_option("#theme", theme)
+                assert page.locator("html").get_attribute("data-theme") == theme
+                assert page.evaluate("""() => {
+                    const css = getComputedStyle(document.documentElement);
+                    let hex = css.getPropertyValue('--lime').trim();
+                    const color = [1,3,5].map(i => parseInt(hex.slice(i,i+2),16)).join(', ');
+                    return getComputedStyle(document.querySelector('nav button')).color === 'rgb(' + color + ')'
+                        && getComputedStyle(document.querySelector('#load')).color === 'rgb(' + color + ')';
+                }"""), theme
+                page.set_viewport_size({"width": 320, "height": 830})
+                assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), theme
+                page.set_viewport_size({"width": 1280, "height": 900})
+                if os.environ.get("THEME_PREVIEWS"):
+                    page.screenshot(path=os.path.join(os.environ["THEME_PREVIEWS"], theme + ".png"), full_page=True)
+            page.reload()
+            page.wait_for_function("!document.querySelector('#save').disabled")
+            assert page.input_value("#theme") == themes[-1]
+            page.select_option("#theme", "original")
             page.click('[data-field="temp_c"]')
             assert "°C" in page.inner_text("#load")
             page.click('#period button[value="600"]')
