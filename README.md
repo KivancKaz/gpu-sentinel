@@ -2,6 +2,12 @@
 
 Let a render wait until you finish playing. GPULook checks NVIDIA load, free VRAM, temperature and running apps before it starts your next command. It runs locally on Windows and Linux.
 
+## Offline memory budget · 0.9.0
+
+    python -m gpu_sentinel budget docs/profile-example.json --target 80 --reserve 512
+
+The synthetic example gives 3,584 MiB for 8 of 10 observations. At 50% the budget rises to 7,680 MiB. Unknown, busy and warming samples stay in the denominator. The calculation uses the lower edge of each 256 MiB bucket and requires a positive workload after reserve. Exit 1 with a null maximum means the requested coverage is unreachable. Exit 2 means invalid input. The histogram cannot establish continuous availability or predict future load. This command reads an existing profile offline and never starts a workload.
+
 **[Download the source ZIP](https://github.com/KivancKaz/gpulook/archive/refs/heads/main.zip)** · [Türkçe rehber](docs/TR.md) · [MIT license](LICENSE)
 
 ![GPULook dashboard showing simulated GPU usage and a health report with five available readings](docs/dashboard.png)

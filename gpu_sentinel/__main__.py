@@ -12,6 +12,9 @@ from .scheduler import settings, watch
 
 def main(argv=None):
     args = list(sys.argv[1:] if argv is None else argv)
+    if args[:1] == ["budget"]:
+        from .budget import main as offline_budget
+        return offline_budget(args[1:])
     if args[:1] == ["doctor"]:
         from .doctor import main as doctor
         return doctor(args[1:])
@@ -31,7 +34,7 @@ def main(argv=None):
     parser.add_argument("--version", action="version", version=f"GPULook {__version__}")
     parser.add_argument(
         "action",
-        choices=["profile", "status", "wait", "run", "dashboard", "health", "watch", "tray", "doctor"],
+        choices=["budget", "profile", "status", "wait", "run", "dashboard", "health", "watch", "tray", "doctor"],
     )
     for name, default in [
         ("gpu", 0),
