@@ -25,3 +25,17 @@ class Replay(unittest.TestCase):
 
 for seed in range(1, 651):
     setattr(Replay, f"test_profile_{seed:03}", lambda self, n=seed: self.scenario(n))
+
+
+class WorkloadTests(unittest.TestCase):
+    def test_capacity_inverse(self):
+        for seed in range(100):
+            rng = Random(seed)
+            values = [rng.randrange(20)*256 for _ in range(30)]
+            profile = dict(schema="gpulook.v1", samples=35, blocked=2, warming=1,
+                           unknown=2, bins=sorted(Counter(values).items()))
+            report = budget(profile, rng.randint(1,100), 512, [1,1024,2048,4096])
+            for item in report["workloads"]:
+                self.assertEqual(item["fits"], sum(x>=item["mib"]+512 for x in values))
+                self.assertEqual(item["meets_target"],item["mib"] <= (report["max_workload_mib"] or 0))
+                self.assertEqual(item["fits"]+item["insufficient"]+item["unavailable"],35)

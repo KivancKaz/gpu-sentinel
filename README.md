@@ -1,5 +1,7 @@
 # GPULook
 
+**0.10.0** · Compare workloads offline with `python -m gpu_sentinel budget docs/profile-example.json --target 80 --reserve 512 --workload 3584 --workload 4096`. The two workloads fit 8 and 5 of 10 recorded samples. Exit 1 if any misses the target. Each requirement excludes the reserve. Results distinguish insufficient memory from unavailable samples.
+
 Let a render wait until you finish playing. GPULook checks NVIDIA load, free VRAM, temperature and running apps before it starts your next command. It runs locally on Windows and Linux.
 
 ## Offline memory budget · 0.9.0

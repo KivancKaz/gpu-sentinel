@@ -9,7 +9,7 @@ import time
 from dataclasses import dataclass
 from datetime import datetime
 
-__version__ = "0.9.0"
+__version__ = "0.10.0"
 
 DEFAULT_BLOCK = (
     "cs2",
